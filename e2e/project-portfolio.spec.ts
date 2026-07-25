@@ -71,44 +71,60 @@ test("mission 10 sends a real project to the portfolio", async ({ page }) => {
   await seedProgressThrough9(page);
 
   // Mission 10 is the next one; earlier missions are done.
-  await expect(page.getByText(/10\. Identifier un problème utile/)).toBeVisible();
-  await page.getByRole("button", { name: /^Commencer$/ }).click();
+  await expect(page.getByRole("button", { name: /Mission 10, Identifier un problème utile/ })).toBeEnabled();
+  await page.getByRole("button", { name: /C'est parti/ }).click();
   await expect(page).toHaveURL(/m10-find-a-problem/);
 
-  // Step 1 — explanation + choose a project universe (any option is valid).
-  await page.locator('[data-block-id="b3"]').getByRole("button", { name: "Sport" }).click();
-  await page.getByRole("button", { name: /^Valider$/ }).click();
-  await page.getByRole("button", { name: /Étape suivante/i }).click();
+  // One block per screen now: narration, explanation, then the universe choice.
+  const cont = () =>
+    page.getByRole("button", { name: /^(Continuer|Suivant)$/ }).click();
+  const verify = () => page.getByRole("button", { name: /^Vérifier$/ }).click();
 
-  // Step 2 — reflection.
+  await cont();
+  await cont();
+  await page.getByRole("button", { name: "Sport" }).click();
+  await verify();
+  await cont();
+
+  // Reflection.
   await page
     .getByRole("textbox")
     .first()
     .fill(
       "Mon petit frère veut s'entraîner au foot mais il ne sait jamais quoi faire, alors il arrête au bout de cinq minutes.",
     );
-  await page.getByRole("button", { name: /^Valider$/ }).click();
-  await page.getByRole("button", { name: /Étape suivante/i }).click();
+  await verify();
+  await cont();
 
-  // Step 3 — pick the well-formed problem statement.
+  // Pick the well-formed problem statement.
   await page.getByRole("button", { name: /Mon petit frère de 7 ans oublie/ }).click();
-  await page.getByRole("button", { name: /^Valider$/ }).click();
-  await page.getByRole("button", { name: /Étape suivante/i }).click();
+  await verify();
+  await cont();
 
-  // Step 4 — tutor step, optional.
-  await page.getByRole("button", { name: /Étape suivante/i }).click();
+  // Tutor screen — optional.
+  await cont();
 
-  // Step 5 — the creation block that builds the project, then the summary.
+  // The creation block that builds the project.
   await fillCreation(page, [
     "Coach Foot de Poche",
     "Mon frère de 7 ans qui débute le foot",
     "Il ne sait pas quoi faire à l'entraînement et se décourage très vite",
     "Une carte simple avec trois exercices du jour à cocher",
     "Il s'entraîne quinze minutes sans abandonner",
-    "Je résous le problème de mon frère qui abandonne, avec une carte de trois exercices.",
   ]);
-  await page.getByRole("button", { name: /^Valider$/ }).click();
-  await page.getByRole("button", { name: /Terminer la mission/i }).click();
+  await verify();
+  await cont();
+
+  // Andy's summary, the reward screen, then finish.
+  await page
+    .getByRole("textbox")
+    .first()
+    .fill(
+      "Je résous le problème de mon frère qui abandonne, avec une carte de trois exercices.",
+    );
+  await verify();
+  await cont();
+  await page.getByRole("button", { name: /Terminer la mission/ }).click();
   await expect(page.getByRole("heading", { name: /Mission 10 terminée/i })).toBeVisible();
 
   // The project must now exist in the portfolio.

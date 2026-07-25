@@ -3,6 +3,7 @@ import { Fredoka, Nunito } from "next/font/google";
 
 import { AppStateProvider } from "@/store/AppStateProvider";
 import { UniverseTheme } from "@/components/UniverseTheme";
+import { BottomNav } from "@/components/BottomNav";
 import "./globals.css";
 
 /**
@@ -55,9 +56,10 @@ export default function RootLayout({
       <body>
         <AppStateProvider>
           <UniverseTheme />
-          <div className="mx-auto w-full max-w-3xl px-5 pb-24 pt-6 sm:px-8">
+          <div className="mx-auto w-full max-w-3xl px-5 pb-32 pt-6 sm:px-8">
             {children}
           </div>
+          <BottomNav />
         </AppStateProvider>
       </body>
     </html>

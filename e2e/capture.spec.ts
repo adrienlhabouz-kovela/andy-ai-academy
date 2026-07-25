@@ -215,7 +215,7 @@ test("03 mission map", async ({ page }) => {
   await seed(page, { completedCount: 3, withObservations: true });
   await page.setViewportSize(PORTRAIT);
   await page.goto("/parcours");
-  await expect(page.getByText(/Ta prochaine mission/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /C.est parti/ })).toBeVisible();
   await bothOrientations(page, "03-parcours");
 });
 
@@ -223,24 +223,28 @@ test("04 mission 1", async ({ page }) => {
   await seed(page, { inProgress: { missionId: "m01-human-program-ai", stepIndex: 0 } });
   await page.setViewportSize(PORTRAIT);
   await page.goto("/mission/m01-human-program-ai");
-  await expect(page.getByRole("heading", { name: /Humain, programme ou IA/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Continuer$/ })).toBeVisible();
   await bothOrientations(page, "04-mission-intro");
 
-  // The signature screen: think first, no AI.
-  await page.getByRole("button", { name: /Étape suivante/i }).click();
+  await page.getByRole("button", { name: /^Continuer$/ }).click();
+  await page.getByRole("button", { name: /^Continuer$/ }).click();
   await expect(page.getByText(/Réfléchis d'abord/)).toBeVisible();
   await bothOrientations(page, "05-mission-reflexion");
 
   await page
     .getByRole("textbox")
     .first()
-    .fill(
-      "Je pense qu'un logiciel classique suit des règles écrites à l'avance, alors qu'une IA apprend toute seule à partir de beaucoup d'exemples.",
-    );
-  await page.getByRole("button", { name: /^Valider$/ }).click();
-  await page.getByRole("button", { name: /Étape suivante/i }).click();
+    .fill("Je pense qu'une IA apprend avec des exemples alors qu'un programme suit des règles fixes.");
+  await page.getByRole("button", { name: /^Vérifier$/ }).click();
+  await page.getByRole("button", { name: /^(Continuer|Suivant)$/ }).click();
   await expect(page.getByText(/Une calculatrice te donne/)).toBeVisible();
-  await bothOrientations(page, "06-mission-activite");
+  await bothOrientations(page, "06-mission-question");
+
+  // The reaction screen: instant, mascot-led feedback.
+  await page.getByRole("button", { name: /Un logiciel classique/ }).click();
+  await page.getByRole("button", { name: /^Vérifier$/ }).click();
+  await expect(page.getByText(/Bien joué/)).toBeVisible();
+  await bothOrientations(page, "06b-mission-feedback");
 });
 
 test("07 tutor", async ({ page }) => {

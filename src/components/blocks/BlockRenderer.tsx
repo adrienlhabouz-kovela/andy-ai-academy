@@ -3,6 +3,7 @@
 import type { Block } from "@/domain/types";
 import type { BlockAnswer, BlockEvaluation } from "@/engine/blocks";
 import { Card, Pill, cx } from "@/components/ui";
+import { Mascot, MascotSays } from "@/components/Mascot";
 import { TutorPanel } from "./TutorPanel";
 
 /**
@@ -42,28 +43,34 @@ export function BlockRenderer(props: BlockProps) {
   switch (block.type) {
     case "narration":
       return (
-        <Card className="border-l-8 border-l-accent">
+        <MascotSays mood="idle">
           {block.speaker && (
-            <p className="mb-2 text-sm uppercase tracking-widest text-accent">
+            <p className="mb-1 font-display text-sm font-semibold uppercase tracking-wider text-accent">
               {block.speaker}
             </p>
           )}
           <p className="text-lg leading-relaxed text-ink">{block.text}</p>
-        </Card>
+        </MascotSays>
       );
 
     case "explanation":
       return (
         <Card>
-          <p className="text-lg font-medium">{block.text}</p>
+          <p className="font-display text-xl font-bold leading-snug">{block.text}</p>
           {block.bullets && (
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-5 space-y-3">
               {block.bullets.map((b, i) => (
-                <li key={i} className="flex gap-3 text-ink">
-                  <span aria-hidden className="mt-1 text-accent">
-                    ◆
+                <li
+                  key={i}
+                  className="flex items-start gap-3 rounded-2xl border-2 border-line-strong bg-snow p-4"
+                >
+                  <span
+                    aria-hidden
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent font-display text-sm font-bold text-white"
+                  >
+                    {i + 1}
                   </span>
-                  <span>{b}</span>
+                  <span className="text-ink">{b}</span>
                 </li>
               ))}
             </ul>
@@ -73,11 +80,9 @@ export function BlockRenderer(props: BlockProps) {
 
     case "reward":
       return (
-        <Card className="border-accent bg-accent-wash text-center">
-          <p className="text-4xl" aria-hidden>
-            🏅
-          </p>
-          <p className="mt-3 text-lg font-medium">{block.text}</p>
+        <Card tone="accent" className="text-center">
+          <Mascot mood="cheer" size={96} className="mx-auto" />
+          <p className="mt-4 font-display text-xl font-bold leading-snug">{block.text}</p>
         </Card>
       );
 
@@ -132,9 +137,10 @@ function ReflectionBlockView({ block, answer, onAnswer }: BlockProps) {
 
 // --- Choice ------------------------------------------------------------------
 
-function ChoiceBlockView({ block, answer, onAnswer, evaluation, revealed }: BlockProps) {
+function ChoiceBlockView({ block, answer, onAnswer, revealed }: BlockProps) {
   if (block.type !== "choice") return null;
   const selected = answer?.kind === "choice" ? answer.value : [];
+  const openChoice = block.correct.length === block.options.length;
 
   function toggle(id: string) {
     if (revealed) return;
@@ -150,16 +156,20 @@ function ChoiceBlockView({ block, answer, onAnswer, evaluation, revealed }: Bloc
   }
 
   return (
-    <Card>
-      <p className="text-lg font-medium">{block.prompt}</p>
+    <div>
+      <p className="font-display text-xl font-bold leading-snug">{block.prompt}</p>
       {block.multiple && (
-        <p className="mt-1 text-sm text-ink-muted">Plusieurs réponses possibles.</p>
+        <p className="mt-1 font-display text-sm font-semibold text-accent">
+          Tu peux en choisir plusieurs
+        </p>
       )}
-      <div className="mt-4 grid gap-3">
-        {block.options.map((option) => {
+      <div className="mt-5 grid gap-3">
+        {block.options.map((option, i) => {
           const isSelected = selected.includes(option.id);
           const isCorrect = block.correct.includes(option.id);
-          const openChoice = block.correct.length === block.options.length;
+          // After checking, mark the right answer and Andy's wrong pick only.
+          const showRight = revealed && !openChoice && isCorrect;
+          const showWrong = revealed && !openChoice && isSelected && !isCorrect;
 
           return (
             <button
@@ -169,41 +179,42 @@ function ChoiceBlockView({ block, answer, onAnswer, evaluation, revealed }: Bloc
               aria-pressed={isSelected}
               disabled={revealed}
               className={cx(
-                "tap flex items-center gap-3 rounded-2xl border px-5 py-4 text-left transition",
+                "pressable flex min-h-[4.5rem] w-full items-center gap-4 rounded-xl3 border-2 p-4 text-left shadow-flat",
                 "disabled:cursor-default",
-                isSelected
-                  ? "border-accent bg-accent-wash"
-                  : "border-line-strong bg-card hover:border-accent",
-                revealed &&
-                  !openChoice &&
-                  isCorrect &&
-                  "border-correct bg-correct-wash",
-                revealed &&
-                  !openChoice &&
-                  isSelected &&
-                  !isCorrect &&
-                  "border-wrong bg-wrong-wash",
+                showRight
+                  ? "border-correct bg-correct-wash [--shadow-color:#15803D]"
+                  : showWrong
+                    ? "border-wrong bg-wrong-wash [--shadow-color:#BE123C]"
+                    : isSelected
+                      ? "border-accent bg-accent-wash [--shadow-color:var(--accent-deep)]"
+                      : "border-line-strong bg-card",
               )}
             >
+              {/* A letter badge is faster to aim at than a small checkbox. */}
               <span
                 aria-hidden
                 className={cx(
-                  "flex h-6 w-6 shrink-0 items-center justify-center border-2 text-xs",
-                  block.multiple ? "rounded-md" : "rounded-full",
-                  isSelected ? "border-accent bg-accent text-white" : "border-line-strong",
+                  "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2",
+                  "font-display text-lg font-bold",
+                  showRight
+                    ? "border-correct bg-correct text-white"
+                    : showWrong
+                      ? "border-wrong bg-wrong text-white"
+                      : isSelected
+                        ? "border-accent-deep bg-accent text-white"
+                        : "border-line-strong bg-snow text-ink-muted",
                 )}
               >
-                {isSelected ? "✓" : ""}
+                {showRight ? "✓" : showWrong ? "✕" : String.fromCharCode(65 + i)}
               </span>
-              <span className="text-ink">{option.label}</span>
+              <span className="flex-1 text-[1.05rem] leading-snug text-ink">
+                {option.label}
+              </span>
             </button>
           );
         })}
       </div>
-      {revealed && evaluation?.feedback && (
-        <Feedback evaluation={evaluation} />
-      )}
-    </Card>
+    </div>
   );
 }
 

@@ -4,6 +4,26 @@ Designed for a bright 10-year-old on an iPad. Not babyish, not school-ish, not
 cluttered, not cold, not a professional dashboard. Target feel: **premium, clear,
 narrative, lightly futuristic, warm, tactile, alive, credible, stimulating.**
 
+## Interaction structure — built for a child, not a reader
+
+The biggest UX lesson of this build: flat colour and a rounded font are not
+enough. A page of stacked text cards with one "Valider" at the bottom is an
+adult document, whatever colour it is. The structure had to change too.
+
+- **One thing per screen.** A step may hold four questions; the runner shows
+  them one at a time. Answer → immediate reaction → one next action.
+- **Instant feedback, with a face.** Bit (the mascot) reacts before any text is
+  read. Right and wrong are colour, icon and expression, not a sentence.
+- **The path, not a list.** `/parcours` is a winding road of big circular nodes
+  linked by solid segments. Position and shape say "you are here, that is next,
+  those are locked" without reading.
+- **One fixed action bar.** The primary button is always full width at the
+  bottom of the mission screen, in the same place every time.
+- **Icon-first bottom navigation.** Thumb-reachable, no text links in a header.
+  Hidden during a mission so nothing competes with the activity.
+- **Letter badges (A/B/C)** on answers: a bigger, more aimable target than a
+  checkbox, and it gives Andy a way to name an answer out loud.
+
 ## Layout & touch (iPad-first)
 - Touch-first; **portrait and landscape** both supported.
 - Large, comfortable tap targets (min 44px, most ≥56px).

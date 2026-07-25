@@ -1,17 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { CHAPTERS } from "@/content/missions";
 import { UNIVERSES } from "@/content/universes";
-import { buildPath, completionRatio, nextMission } from "@/engine/progression";
-import { Button, Card, LinkButton, LoadingState, Pill, ProgressBar, cx } from "@/components/ui";
+import { buildPath, nextMission } from "@/engine/progression";
+import type { MissionStatus } from "@/domain/types";
+import { Mascot } from "@/components/Mascot";
+import { Button, LoadingState, cx } from "@/components/ui";
 import { useAppState } from "@/store/AppStateProvider";
 
 /**
- * The map: one clear main action (continue the next mission), the whole path
- * visible, and nothing that shames Andy for missions not yet done.
+ * The path. Not a list of cards — a road Andy walks along.
+ *
+ * Big circular nodes, alternating left/right so the eye follows a route.
+ * A child should understand "I am here, that is next, those are locked"
+ * without reading a single word.
  */
 export default function PathPage() {
   const { state, ready, startMission, createParentRequest } = useAppState();
@@ -21,12 +25,8 @@ export default function PathPage() {
 
   const path = buildPath(state.progress);
   const next = nextMission(state.progress);
-  const ratio = completionRatio(state.progress);
   const universe = state.child.universeId ? UNIVERSES[state.child.universeId] : null;
-  const allDone = !next;
-  const firstLockedId = path.find((p) => p.status === "locked")?.mission.id;
-
-  // Andy may ask for one extra mission; the parent decides (never the app).
+  const done = path.filter((p) => p.status === "completed").length;
   const pendingExtra = state.parentRequests.find(
     (r) => r.type === "extra_mission" && r.status === "pending",
   );
@@ -37,160 +37,194 @@ export default function PathPage() {
   }
 
   return (
-    <main>
-      <header className="mb-7">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm uppercase tracking-widest text-accent">
-              {universe ? `${universe.emoji} ${universe.name}` : "Ton parcours"}
-            </p>
-            <h1 className="mt-1 text-3xl font-bold sm:text-4xl">
-              Bonjour {state.child.displayName}
-            </h1>
-          </div>
-          <div className="flex gap-2">
-            <LinkButton href="/portfolio" variant="secondary">
-              Portfolio
-            </LinkButton>
-            <LinkButton href="/parent" variant="quiet">
-              Espace parent
-            </LinkButton>
-          </div>
+    <main className="pb-8">
+      {/* Header: who you are, where you are. Two facts, no more. */}
+      <header className="mb-8 flex items-center gap-4">
+        <Mascot mood={next ? "idle" : "cheer"} size={64} />
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-display text-2xl font-bold">
+            Salut {state.child.displayName} !
+          </h1>
+          <p className="text-ink-muted">
+            {done === 0
+              ? "Ta première mission t'attend."
+              : `${done} mission${done > 1 ? "s" : ""} sur ${path.length} — continue !`}
+          </p>
         </div>
-        <div className="mt-6">
-          <ProgressBar value={ratio} label="Progression du parcours" />
+        <div
+          className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-line-strong bg-card shadow-flat"
+          aria-label={`${done} missions terminées sur ${path.length}`}
+        >
+          <span className="font-display text-xl font-bold text-accent">{done}</span>
+          <span className="text-xs text-ink-muted">/ {path.length}</span>
         </div>
       </header>
 
-      {next && (
-        <Card className="mb-8 border-accent">
-          <p className="text-sm uppercase tracking-widest text-accent">
-            Ta prochaine mission
-          </p>
-          <h2 className="mt-2 text-2xl font-bold">
-            {next.order}. {next.title}
-          </h2>
-          <p className="mt-2 text-ink-muted">{next.intro}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Button onClick={() => open(next.id)}>
-              {state.progress[next.id]?.status === "in_progress"
-                ? "Reprendre"
-                : "Commencer"}
-            </Button>
-            <span className="text-sm text-ink-muted">
-              ≈ {next.targetMinutes} minutes
-            </span>
-          </div>
-        </Card>
+      {universe && (
+        <p className="mb-6 text-center font-display text-sm font-semibold uppercase tracking-widest text-ink-muted">
+          {universe.emoji} {universe.name}
+        </p>
       )}
 
-      {allDone && (
-        <Card className="mb-8 border-accent text-center">
-          <p className="text-4xl" aria-hidden>
-            🎓
-          </p>
-          <h2 className="mt-3 text-2xl font-bold">Parcours terminé.</h2>
-          <p className="mt-2 text-ink-muted">
-            Les 12 missions sont faites, et ton projet est dans ton portfolio.
-            Tu peux le relire, ou reprendre une mission quand tu veux.
-          </p>
-          <div className="mt-5">
-            <LinkButton href="/portfolio">Voir mon projet</LinkButton>
-          </div>
-        </Card>
-      )}
-
+      {/* The road */}
       {CHAPTERS.map((chapter) => {
         const missions = path.filter((p) => p.mission.chapter === chapter.chapter);
+        const chapterDone = missions.every((m) => m.status === "completed");
+
         return (
-          <section key={chapter.chapter} className="mb-9">
-            <h2 className="mb-4 flex items-center gap-3 text-xl font-semibold">
-              <span className="text-ink-muted">Chapitre {chapter.chapter}</span>
-              {chapter.title}
-            </h2>
-            <ul className="grid gap-3">
-              {missions.map(({ mission, status }) => {
-                const locked = status === "locked";
-                const done = status === "completed";
-                // Explain the lock once, on the first locked mission only —
-                // repeating it on all eleven rows is noise, not guidance.
-                const isFirstLocked = locked && mission.id === firstLockedId;
+          <section key={chapter.chapter} className="mb-4">
+            <div className="mb-4 flex items-center gap-3">
+              <span
+                className={cx(
+                  "flex h-9 w-9 items-center justify-center rounded-xl border-2 font-display text-sm font-bold",
+                  chapterDone
+                    ? "border-correct bg-correct-wash text-correct"
+                    : "border-line-strong bg-card text-ink-muted",
+                )}
+              >
+                {chapterDone ? "★" : chapter.chapter}
+              </span>
+              <h2 className="font-display text-lg font-bold">{chapter.title}</h2>
+            </div>
+
+            <ol className="relative">
+              {missions.map(({ mission, status }, index) => {
+                const isNext = next?.id === mission.id;
+                // Alternate the nodes so the path visibly winds.
+                const side = index % 2 === 0 ? "left" : "right";
                 return (
-                  <li key={mission.id}>
-                    <div
-                      className={cx(
-                        "sticker flex flex-wrap items-center gap-4 rounded-xl2 p-5",
-                        locked && "opacity-45",
-                        done && "border-correct",
-                      )}
-                    >
+                  <li
+                    key={mission.id}
+                    className={cx(
+                      "relative flex items-center gap-4 py-3",
+                      side === "right" && "flex-row-reverse text-right",
+                    )}
+                  >
+                    {/* The road: a solid segment linking this node to the one
+                        above, so the screen reads as a route, not a list. */}
+                    {index > 0 && (
                       <span
                         aria-hidden
                         className={cx(
-                          "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg font-bold",
-                          done
-                            ? "bg-correct-wash text-correct"
-                            : locked
-                              ? "bg-snow text-ink-muted"
-                              : "bg-accent-wash text-accent",
+                          "absolute top-0 h-6 w-1.5 rounded-full",
+                          side === "left" ? "left-[2.35rem]" : "right-[2.35rem]",
+                          status === "locked" ? "bg-line-strong" : "bg-accent",
+                        )}
+                      />
+                    )}
+                    <MissionNode
+                      order={mission.order}
+                      status={status}
+                      isNext={isNext}
+                      title={mission.title}
+                      onClick={() => open(mission.id)}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={cx(
+                          "font-display font-semibold leading-tight",
+                          status === "locked" ? "text-ink-muted" : "text-ink",
                         )}
                       >
-                        {done ? "✓" : locked ? "🔒" : mission.order}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-semibold">{mission.title}</p>
-                        <p className="mt-0.5 text-sm text-ink-muted">
-                          ≈ {mission.targetMinutes} min
-                          {done && " · terminée"}
-                          {isFirstLocked && " · se débloque après la précédente"}
-                        </p>
-                      </div>
-                      {!locked && (
+                        {mission.title}
+                      </p>
+                      {isNext && (
                         <Button
-                          variant={done ? "quiet" : "secondary"}
+                          className="mt-2"
                           onClick={() => open(mission.id)}
                         >
-                          {done ? "Revoir" : status === "in_progress" ? "Reprendre" : "Ouvrir"}
+                          {status === "in_progress" ? "Reprendre" : "C'est parti !"}
                         </Button>
                       )}
                     </div>
                   </li>
                 );
               })}
-            </ul>
+            </ol>
           </section>
         );
       })}
 
-      <Card className="mt-4">
-        <h2 className="text-lg font-semibold">Envie d&apos;une mission en plus ?</h2>
-        <p className="mt-2 text-ink-muted">
-          Trois séances par semaine, c&apos;est déjà beaucoup. Si tu veux aller
-          plus loin aujourd&apos;hui, ton parent doit être d&apos;accord.
-        </p>
-        <div className="mt-4">
-          {pendingExtra ? (
-            <Pill tone="warning">Demande envoyée — en attente de ton parent</Pill>
-          ) : (
-            <Button
-              variant="secondary"
-              onClick={() =>
-                createParentRequest("extra_mission", {
-                  requestedAt: new Date().toISOString(),
-                })
-              }
-            >
-              Demander à mon parent
-            </Button>
-          )}
+      {!next && (
+        <div className="mt-6 rounded-xl3 border-2 border-accent bg-accent-wash p-6 text-center shadow-flat">
+          <Mascot mood="cheer" size={80} className="mx-auto" />
+          <h2 className="mt-3 font-display text-2xl font-bold">Bravo, tu as tout fini !</h2>
+          <p className="mt-2 text-ink">
+            Ton projet t&apos;attend dans « Mes projets ».
+          </p>
         </div>
-      </Card>
+      )}
 
-      <p className="mt-8 text-center text-sm text-ink-muted">
-        <Link href="/parent" className="underline underline-offset-4">
-          Espace parent
-        </Link>
-      </p>
+      {/* Asking for more is a small, calm affordance — never a nag. */}
+      <div className="mt-10 text-center">
+        {pendingExtra ? (
+          <p className="font-display font-semibold text-ink-muted">
+            ⏳ Ton parent doit répondre à ta demande.
+          </p>
+        ) : (
+          <Button
+            variant="quiet"
+            onClick={() =>
+              createParentRequest("extra_mission", {
+                requestedAt: new Date().toISOString(),
+              })
+            }
+          >
+            Demander une mission en plus
+          </Button>
+        )}
+      </div>
     </main>
+  );
+}
+
+/** A big round tap target: the single most important control on the screen. */
+function MissionNode({
+  order,
+  status,
+  isNext,
+  title,
+  onClick,
+}: {
+  order: number;
+  status: MissionStatus;
+  isNext: boolean;
+  title: string;
+  onClick: () => void;
+}) {
+  const locked = status === "locked";
+  const completed = status === "completed";
+
+  return (
+    <button
+      type="button"
+      disabled={locked}
+      onClick={onClick}
+      aria-label={
+        locked
+          ? `Mission ${order}, ${title}, verrouillée`
+          : `Mission ${order}, ${title}`
+      }
+      className={cx(
+        "pressable relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4",
+        "font-display text-2xl font-bold",
+        completed && "border-correct bg-correct-wash text-correct [--shadow-color:#15803D]",
+        !completed && !locked && "border-accent-deep bg-accent text-white [--shadow-color:var(--accent-deep)]",
+        locked && "border-line-strong bg-snow text-ink-muted",
+        !locked && "shadow-flat-lg",
+        isNext && "ring-4 ring-accent/35",
+      )}
+    >
+      {completed ? "✓" : locked ? <LockGlyph /> : order}
+    </button>
+  );
+}
+
+function LockGlyph() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="4" y="10" width="16" height="11" rx="3" fill="currentColor" />
+      <path d="M8 10V7a4 4 0 118 0v3" stroke="currentColor" strokeWidth="2.5" fill="none" />
+    </svg>
   );
 }
