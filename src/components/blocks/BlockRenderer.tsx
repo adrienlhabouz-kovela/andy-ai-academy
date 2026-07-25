@@ -1,0 +1,470 @@
+"use client";
+
+import type { Block } from "@/domain/types";
+import type { BlockAnswer, BlockEvaluation } from "@/engine/blocks";
+import { Card, Pill, cx } from "@/components/ui";
+import { TutorPanel } from "./TutorPanel";
+
+/**
+ * Renders one block and reports the answer upward. Presentation only — whether
+ * an answer is good enough is decided by the engine (src/engine/blocks.ts).
+ */
+export interface BlockProps {
+  block: Block;
+  answer: BlockAnswer | undefined;
+  onAnswer(answer: BlockAnswer): void;
+  evaluation?: BlockEvaluation;
+  /** revealed after Andy validates the step */
+  revealed: boolean;
+  missionId: string;
+  stepId: string;
+}
+
+const TEXTAREA_CLASS =
+  "w-full rounded-2xl border border-white/15 bg-black/25 p-4 text-paper placeholder:text-paper/35 focus:border-accent/60 focus:outline-none";
+
+export function BlockRenderer(props: BlockProps) {
+  const { block } = props;
+
+  switch (block.type) {
+    case "narration":
+      return (
+        <Card className="border-l-4 border-l-accent/60">
+          {block.speaker && (
+            <p className="mb-2 text-sm uppercase tracking-widest text-accent/80">
+              {block.speaker}
+            </p>
+          )}
+          <p className="text-lg leading-relaxed text-paper/90">{block.text}</p>
+        </Card>
+      );
+
+    case "explanation":
+      return (
+        <Card>
+          <p className="text-lg font-medium">{block.text}</p>
+          {block.bullets && (
+            <ul className="mt-4 space-y-2.5">
+              {block.bullets.map((b, i) => (
+                <li key={i} className="flex gap-3 text-paper/80">
+                  <span aria-hidden className="mt-1 text-accent">
+                    ◆
+                  </span>
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      );
+
+    case "reward":
+      return (
+        <Card className="border-accent/30 bg-accent/5 text-center">
+          <p className="text-4xl" aria-hidden>
+            🏅
+          </p>
+          <p className="mt-3 text-lg font-medium">{block.text}</p>
+        </Card>
+      );
+
+    case "reflection":
+      return <ReflectionBlockView {...props} />;
+    case "choice":
+      return <ChoiceBlockView {...props} />;
+    case "ordering":
+      return <OrderingBlockView {...props} />;
+    case "openResponse":
+      return <OpenResponseBlockView {...props} />;
+    case "comparison":
+      return <ComparisonBlockView {...props} />;
+    case "creation":
+      return <CreationBlockView {...props} />;
+    case "summary":
+      return <SummaryBlockView {...props} />;
+    case "tutor":
+      return <TutorPanel {...props} />;
+    default:
+      return null;
+  }
+}
+
+// --- Reflection (think first, no AI) ----------------------------------------
+
+function ReflectionBlockView({ block, answer, onAnswer }: BlockProps) {
+  if (block.type !== "reflection") return null;
+  const value = answer?.kind === "text" ? answer.value : "";
+  const remaining = Math.max(0, block.minChars - value.trim().length);
+
+  return (
+    <Card className="border-accent/25">
+      <div className="mb-3 flex items-center gap-2">
+        <Pill tone="accent">Réfléchis d&apos;abord — sans IA</Pill>
+      </div>
+      <label htmlFor={block.id} className="block text-lg font-medium">
+        {block.prompt}
+      </label>
+      <textarea
+        id={block.id}
+        className={cx(TEXTAREA_CLASS, "mt-4 min-h-[7.5rem]")}
+        value={value}
+        placeholder="Ton idée, même si tu n'es pas sûr…"
+        onChange={(e) => onAnswer({ kind: "text", value: e.target.value })}
+      />
+      <p className="mt-2 text-sm text-paper/50" aria-live="polite">
+        {remaining > 0
+          ? `Encore ${remaining} caractère${remaining > 1 ? "s" : ""}.`
+          : "C'est bon — tu peux continuer."}
+      </p>
+    </Card>
+  );
+}
+
+// --- Choice ------------------------------------------------------------------
+
+function ChoiceBlockView({ block, answer, onAnswer, evaluation, revealed }: BlockProps) {
+  if (block.type !== "choice") return null;
+  const selected = answer?.kind === "choice" ? answer.value : [];
+
+  function toggle(id: string) {
+    if (revealed) return;
+    if (block.type !== "choice") return;
+    if (block.multiple) {
+      const next = selected.includes(id)
+        ? selected.filter((s) => s !== id)
+        : [...selected, id];
+      onAnswer({ kind: "choice", value: next });
+    } else {
+      onAnswer({ kind: "choice", value: [id] });
+    }
+  }
+
+  return (
+    <Card>
+      <p className="text-lg font-medium">{block.prompt}</p>
+      {block.multiple && (
+        <p className="mt-1 text-sm text-paper/50">Plusieurs réponses possibles.</p>
+      )}
+      <div className="mt-4 grid gap-3">
+        {block.options.map((option) => {
+          const isSelected = selected.includes(option.id);
+          const isCorrect = block.correct.includes(option.id);
+          const openChoice = block.correct.length === block.options.length;
+
+          return (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => toggle(option.id)}
+              aria-pressed={isSelected}
+              disabled={revealed}
+              className={cx(
+                "tap flex items-center gap-3 rounded-2xl border px-5 py-4 text-left transition",
+                "disabled:cursor-default",
+                isSelected
+                  ? "border-accent bg-accent/15"
+                  : "border-white/12 bg-white/[0.04] hover:bg-white/[0.08]",
+                revealed &&
+                  !openChoice &&
+                  isCorrect &&
+                  "border-emerald-400/60 bg-emerald-400/10",
+                revealed &&
+                  !openChoice &&
+                  isSelected &&
+                  !isCorrect &&
+                  "border-red-400/50 bg-red-400/10",
+              )}
+            >
+              <span
+                aria-hidden
+                className={cx(
+                  "flex h-6 w-6 shrink-0 items-center justify-center border-2 text-xs",
+                  block.multiple ? "rounded-md" : "rounded-full",
+                  isSelected ? "border-accent bg-accent text-surface" : "border-white/30",
+                )}
+              >
+                {isSelected ? "✓" : ""}
+              </span>
+              <span className="text-paper/90">{option.label}</span>
+            </button>
+          );
+        })}
+      </div>
+      {revealed && evaluation?.feedback && (
+        <Feedback evaluation={evaluation} />
+      )}
+    </Card>
+  );
+}
+
+// --- Ordering ----------------------------------------------------------------
+
+function OrderingBlockView({ block, answer, onAnswer, evaluation, revealed }: BlockProps) {
+  if (block.type !== "ordering") return null;
+  // Start from the authored order so the list is always fully populated;
+  // Andy reorders with up/down controls (reliable on touch, no drag needed).
+  const current =
+    answer?.kind === "ordering" && answer.value.length === block.items.length
+      ? answer.value
+      : block.items.map((i) => i.id);
+
+  function move(index: number, delta: number) {
+    if (revealed) return;
+    const next = [...current];
+    const target = index + delta;
+    if (target < 0 || target >= next.length) return;
+    const a = next[index] as string;
+    const b = next[target] as string;
+    next[index] = b;
+    next[target] = a;
+    onAnswer({ kind: "ordering", value: next });
+  }
+
+  return (
+    <Card>
+      <p className="text-lg font-medium">{block.prompt}</p>
+      <p className="mt-1 text-sm text-paper/50">
+        Utilise les flèches pour remettre dans l&apos;ordre.
+      </p>
+      <ol className="mt-4 space-y-3">
+        {current.map((id, index) => {
+          const item = block.items.find((i) => i.id === id);
+          const inRightPlace = revealed && block.correctOrder[index] === id;
+          return (
+            <li
+              key={id}
+              className={cx(
+                "flex items-center gap-3 rounded-2xl border px-4 py-3",
+                inRightPlace
+                  ? "border-emerald-400/50 bg-emerald-400/10"
+                  : revealed
+                    ? "border-red-400/40 bg-red-400/5"
+                    : "border-white/12 bg-white/[0.04]",
+              )}
+            >
+              <span className="w-6 shrink-0 text-center font-semibold text-accent">
+                {index + 1}
+              </span>
+              <span className="flex-1 text-paper/90">{item?.label}</span>
+              <span className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => move(index, -1)}
+                  disabled={revealed || index === 0}
+                  aria-label={`Monter ${item?.label ?? ""}`}
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 disabled:opacity-30"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  onClick={() => move(index, 1)}
+                  disabled={revealed || index === current.length - 1}
+                  aria-label={`Descendre ${item?.label ?? ""}`}
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 disabled:opacity-30"
+                >
+                  ↓
+                </button>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {revealed && evaluation?.feedback && <Feedback evaluation={evaluation} />}
+    </Card>
+  );
+}
+
+// --- Open response -----------------------------------------------------------
+
+function OpenResponseBlockView({ block, answer, onAnswer, evaluation, revealed }: BlockProps) {
+  if (block.type !== "openResponse") return null;
+  const value = answer?.kind === "text" ? answer.value : "";
+  const remaining = Math.max(0, block.minChars - value.trim().length);
+
+  return (
+    <Card>
+      <label htmlFor={block.id} className="block text-lg font-medium">
+        {block.prompt}
+      </label>
+      <textarea
+        id={block.id}
+        className={cx(TEXTAREA_CLASS, "mt-4 min-h-[8.5rem]")}
+        value={value}
+        placeholder="Explique ton raisonnement…"
+        onChange={(e) => onAnswer({ kind: "text", value: e.target.value })}
+      />
+      <p className="mt-2 text-sm text-paper/50" aria-live="polite">
+        {remaining > 0 ? `Encore ${remaining} caractères.` : "C'est bon."}
+      </p>
+      {revealed && evaluation?.feedback && <Feedback evaluation={evaluation} />}
+    </Card>
+  );
+}
+
+// --- Comparison --------------------------------------------------------------
+
+function ComparisonBlockView({ block, answer, onAnswer, evaluation, revealed }: BlockProps) {
+  if (block.type !== "comparison") return null;
+  const value =
+    answer?.kind === "comparison" ? answer.value : { choice: "", justification: "" };
+
+  return (
+    <Card>
+      <p className="text-lg font-medium">{block.prompt}</p>
+
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[30rem] border-separate border-spacing-y-2 text-left">
+          <thead>
+            <tr className="text-sm text-paper/55">
+              <th className="pr-3 font-medium">Option</th>
+              {block.criteria.map((c) => (
+                <th key={c} className="px-3 font-medium">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {block.optionLabels.map((label) => (
+              <tr key={label}>
+                <td className="rounded-l-xl bg-white/[0.04] p-3 font-medium">{label}</td>
+                {block.criteria.map((c) => (
+                  <td key={c} className="bg-white/[0.04] p-3 text-paper/50">
+                    à toi de juger
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <fieldset className="mt-5">
+        <legend className="font-medium">{block.decisionPrompt}</legend>
+        <div className="mt-3 grid gap-2.5">
+          {block.optionLabels.map((label) => (
+            <button
+              key={label}
+              type="button"
+              disabled={revealed}
+              aria-pressed={value.choice === label}
+              onClick={() => onAnswer({ kind: "comparison", value: { ...value, choice: label } })}
+              className={cx(
+                "tap rounded-2xl border px-5 py-3 text-left transition",
+                value.choice === label
+                  ? "border-accent bg-accent/15"
+                  : "border-white/12 bg-white/[0.04]",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <textarea
+          className={cx(TEXTAREA_CLASS, "mt-4 min-h-[7rem]")}
+          value={value.justification}
+          placeholder="Pourquoi ce choix ? Utilise tes critères…"
+          aria-label="Justification de ton choix"
+          onChange={(e) =>
+            onAnswer({ kind: "comparison", value: { ...value, justification: e.target.value } })
+          }
+        />
+      </fieldset>
+      {revealed && evaluation?.feedback && <Feedback evaluation={evaluation} />}
+    </Card>
+  );
+}
+
+// --- Creation (feeds the portfolio) ------------------------------------------
+
+function CreationBlockView({ block, answer, onAnswer, evaluation, revealed }: BlockProps) {
+  if (block.type !== "creation") return null;
+  const values = answer?.kind === "fields" ? answer.value : {};
+
+  return (
+    <Card className="border-accent/25">
+      <div className="mb-3">
+        <Pill tone="accent">Ton projet</Pill>
+      </div>
+      <p className="text-lg font-medium">{block.prompt}</p>
+      <div className="mt-5 space-y-5">
+        {block.fields.map((field) => {
+          const fieldValue = values[field.id] ?? "";
+          const remaining = Math.max(0, field.minChars - fieldValue.trim().length);
+          return (
+            <div key={field.id}>
+              <label
+                htmlFor={`${block.id}-${field.id}`}
+                className="flex flex-wrap items-center gap-2 font-medium"
+              >
+                {field.label}
+                {field.contribution === "ai" && <Pill tone="warning">part de l&apos;IA</Pill>}
+                {field.contribution === "human" && <Pill tone="success">ta part</Pill>}
+              </label>
+              <textarea
+                id={`${block.id}-${field.id}`}
+                className={cx(TEXTAREA_CLASS, "mt-2 min-h-[5rem]")}
+                value={fieldValue}
+                placeholder={field.placeholder}
+                onChange={(e) =>
+                  onAnswer({
+                    kind: "fields",
+                    value: { ...values, [field.id]: e.target.value },
+                  })
+                }
+              />
+              {remaining > 0 && (
+                <p className="mt-1 text-sm text-paper/45">Encore {remaining} caractères.</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {revealed && evaluation?.feedback && <Feedback evaluation={evaluation} />}
+    </Card>
+  );
+}
+
+// --- Summary -----------------------------------------------------------------
+
+function SummaryBlockView({ block, answer, onAnswer }: BlockProps) {
+  if (block.type !== "summary") return null;
+  const value = answer?.kind === "text" ? answer.value : "";
+  const remaining = Math.max(0, block.minChars - value.trim().length);
+
+  return (
+    <Card>
+      <div className="mb-3">
+        <Pill>À toi de résumer</Pill>
+      </div>
+      <label htmlFor={block.id} className="block text-lg font-medium">
+        {block.prompt}
+      </label>
+      <textarea
+        id={block.id}
+        className={cx(TEXTAREA_CLASS, "mt-4 min-h-[7rem]")}
+        value={value}
+        placeholder="Avec tes propres mots…"
+        onChange={(e) => onAnswer({ kind: "text", value: e.target.value })}
+      />
+      <p className="mt-2 text-sm text-paper/50" aria-live="polite">
+        {remaining > 0 ? `Encore ${remaining} caractères.` : "Parfait."}
+      </p>
+    </Card>
+  );
+}
+
+// --- Feedback ----------------------------------------------------------------
+
+function Feedback({ evaluation }: { evaluation: BlockEvaluation }) {
+  const tone =
+    evaluation.correct === false
+      ? "border-amber-400/30 bg-amber-400/5"
+      : "border-emerald-400/30 bg-emerald-400/5";
+  return (
+    <div className={cx("mt-4 rounded-2xl border p-4", tone)} aria-live="polite">
+      <p className="text-paper/85">{evaluation.feedback}</p>
+    </div>
+  );
+}

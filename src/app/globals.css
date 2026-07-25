@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Default accent (lab universe). Overridden at runtime per universe. */
+  --accent: 94 234 212;
+  --accent-soft: 45 212 191;
+  --font-sans: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+}
+
+@layer base {
+  html {
+    /* iPad: no zoom-on-focus surprises, comfortable base size */
+    -webkit-text-size-adjust: 100%;
+    font-size: 17px;
+  }
+
+  body {
+    @apply bg-surface text-paper font-sans antialiased;
+    /* subtle depth, never a flat "dashboard" look */
+    background-image:
+      radial-gradient(1200px 600px at 12% -8%, rgb(var(--accent) / 0.13), transparent 60%),
+      radial-gradient(900px 500px at 96% 4%, rgb(var(--accent-soft) / 0.09), transparent 62%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+  }
+
+  /* Touch-first: no hover-dependent affordances, no accidental text selection
+     while tapping through a mission. */
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-surface;
+  }
+
+  textarea,
+  input {
+    font-size: 1rem; /* ≥16px stops iOS from zooming the viewport on focus */
+  }
+}
+
+@layer utilities {
+  /* Comfortable iPad tap target */
+  .tap {
+    min-height: 3.25rem;
+  }
+
+  .card-surface {
+    @apply bg-surface-card/80 backdrop-blur-sm border border-white/10 shadow-card;
+  }
+}
+
+/* Respect the system preference — required by our UX rules. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
