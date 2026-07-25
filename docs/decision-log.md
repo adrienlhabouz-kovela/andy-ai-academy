@@ -48,6 +48,37 @@ before help. **Why:** protects the core skills (Principle 2).
 **Why:** motivation without fragmenting content or fairness.
 **Reversibility:** *easy*.
 
+## D9 — No trend claim below 3 observations
+**Decision:** `describeMastery` reports the observation count and says nothing
+about regularity until at least 3 observations exist.
+**Why:** found while running the app — after one good reflection the parent
+dashboard read *"Réussite variable selon les activités. 1 observation."*, which
+asserts an inconsistency we had not observed. That breaks our own rule against
+over-interpretation (`pedagogy.md`).
+**Reversibility:** *easy* — one constant.
+
+## D10 — Show a lock reason once, and only observed skills
+**Decision:** the map explains the lock on the first locked mission only; the
+parent dashboard lists skills that have observations and summarises the rest.
+**Why:** the visual audit showed 11 identical "termine la mission précédente"
+lines and 10 identical "Pas encore d'observation." rows — repetition that buries
+the signal (Principle 6, "what can we remove?").
+**Reversibility:** *easy*.
+
+## Audit findings and what we did (Phase 4)
+Five readings were applied to the vertical slice. What actually changed:
+1. **Parent reading** → misleading "variable" wording on thin evidence → **D9**.
+2. **UX reading** → repeated lock text and empty skill rows → **D10**.
+3. **Technical reading** → several blocks on one step can share option labels,
+   which made the flow ambiguous to drive and to debug → added a stable
+   `data-block-id` handle per rendered block.
+4. **Child reading** → confirmed by running the mock tutor end-to-end: asking
+   "Je ne sais pas, aide-moi" returns a request for his hypothesis, not an
+   answer. Principle 2 holds in the built product, not just on paper.
+5. **Pedagogical reading** → content tests now enforce that every mission has a
+   reflection block and a summary block, so the "think first / say it in your
+   own words" rhythm cannot be lost in a later content edit.
+
 ## Open assumptions / risks
 - **A1:** localStorage is per-browser; moving iPad/browser loses local data until
   a backend exists. Documented in README as a known V1 limitation.

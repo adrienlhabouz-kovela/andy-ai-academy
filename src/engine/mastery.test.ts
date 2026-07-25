@@ -83,4 +83,20 @@ describe("mastery", () => {
   it("says so plainly when there is nothing to report", () => {
     expect(describeMastery(undefined)).toContain("Pas encore");
   });
+
+  it("refuses to claim a tendency from one or two observations", () => {
+    // Guards against telling a parent "variable" when we have seen one answer.
+    const one = recomputeMastery([observation("positive", 1)]);
+    expect(describeMastery(one.verify_sources)).toContain("Trop peu d'observations");
+
+    const two = recomputeMastery([observation("positive", 1), observation("positive", 2)]);
+    expect(describeMastery(two.verify_sources)).toContain("Trop peu d'observations");
+
+    const three = recomputeMastery([
+      observation("positive", 1),
+      observation("positive", 2),
+      observation("positive", 3),
+    ]);
+    expect(describeMastery(three.verify_sources)).not.toContain("Trop peu");
+  });
 });

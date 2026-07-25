@@ -172,16 +172,19 @@ export default function MissionPage() {
 
       <div className="space-y-5">
         {step.blocks.map((block) => (
-          <BlockRenderer
-            key={block.id}
-            block={block}
-            answer={answers[block.id]}
-            onAnswer={(answer) => handleAnswer(block.id, answer)}
-            evaluation={evaluations[block.id]}
-            revealed={revealed}
-            missionId={mission.id}
-            stepId={step.id}
-          />
+          // data-block-id gives tests (and debugging) a stable handle on a
+          // single block — several blocks on a step can share option labels.
+          <div key={block.id} data-block-id={block.id}>
+            <BlockRenderer
+              block={block}
+              answer={answers[block.id]}
+              onAnswer={(answer) => handleAnswer(block.id, answer)}
+              evaluation={evaluations[block.id]}
+              revealed={revealed}
+              missionId={mission.id}
+              stepId={step.id}
+            />
+          </div>
         ))}
       </div>
 

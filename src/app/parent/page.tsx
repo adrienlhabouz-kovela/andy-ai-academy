@@ -58,6 +58,13 @@ export default function ParentPage() {
     [state.progress],
   );
 
+  const observedSkills = SKILL_LIST.filter(
+    (skill) => (state.mastery[skill.id]?.observationCount ?? 0) > 0,
+  );
+  const notYetSkills = SKILL_LIST.filter(
+    (skill) => (state.mastery[skill.id]?.observationCount ?? 0) === 0,
+  );
+
   if (!ready) return <LoadingState />;
   if (!unlocked) return <PinGate onUnlock={() => setUnlocked(true)} />;
 
@@ -153,16 +160,30 @@ export default function ParentPage() {
           Ces phrases décrivent des comportements observés dans l&apos;application.
           Elles ne constituent ni un diagnostic, ni une évaluation de l&apos;enfant.
         </p>
-        <ul className="mt-4 space-y-3">
-          {SKILL_LIST.map((skill) => (
-            <li key={skill.id} className="rounded-2xl bg-white/[0.04] p-4">
-              <p className="font-medium">{skill.label}</p>
-              <p className="mt-1 text-sm text-paper/60">
-                {describeMastery(state.mastery[skill.id])}
-              </p>
-            </li>
-          ))}
-        </ul>
+        {/* Only skills with real observations get a row. Ten identical
+            "nothing yet" lines would bury the signal on an early visit. */}
+        {observedSkills.length === 0 ? (
+          <p className="mt-4 text-paper/65">
+            Rien à signaler pour l&apos;instant : les compétences apparaissent ici
+            au fur et à mesure qu&apos;Andy les met en pratique.
+          </p>
+        ) : (
+          <ul className="mt-4 space-y-3">
+            {observedSkills.map((skill) => (
+              <li key={skill.id} className="rounded-2xl bg-white/[0.04] p-4">
+                <p className="font-medium">{skill.label}</p>
+                <p className="mt-1 text-sm text-paper/60">
+                  {describeMastery(state.mastery[skill.id])}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {notYetSkills.length > 0 && observedSkills.length > 0 && (
+          <p className="mt-4 text-sm text-paper/45">
+            Pas encore travaillées : {notYetSkills.map((s) => s.label).join(", ")}.
+          </p>
+        )}
       </Card>
 
       {/* --- Missions detail --- */}

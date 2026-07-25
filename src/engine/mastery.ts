@@ -73,12 +73,22 @@ export function masteryLevel(
  * Factual, non-diagnostic phrasing for the parent dashboard.
  * Never a label about the child — always a statement about observed behaviour.
  */
+/** Below this, we report the count and say nothing about a tendency. */
+export const MIN_OBSERVATIONS_FOR_TREND = 3;
+
 export function describeMastery(state: MasteryState | undefined): string {
   if (!state || state.observationCount === 0) {
     return "Pas encore d'observation.";
   }
   const n = state.observationCount;
   const suffix = `${n} observation${n > 1 ? "s" : ""}.`;
+
+  // One or two data points cannot support a claim about regularity. Saying
+  // "variable" here would describe an inconsistency we have not observed.
+  if (n < MIN_OBSERVATIONS_FOR_TREND) {
+    return `Trop peu d'observations pour décrire une tendance. ${suffix}`;
+  }
+
   if (state.level >= 0.8) return `Réussit régulièrement les activités liées. ${suffix}`;
   if (state.level >= MASTERY_THRESHOLD)
     return `Réussit le plus souvent, avec quelques hésitations. ${suffix}`;

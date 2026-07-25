@@ -24,6 +24,7 @@ export default function PathPage() {
   const ratio = completionRatio(state.progress);
   const universe = state.child.universeId ? UNIVERSES[state.child.universeId] : null;
   const allDone = !next;
+  const firstLockedId = path.find((p) => p.status === "locked")?.mission.id;
 
   // Andy may ask for one extra mission; the parent decides (never the app).
   const pendingExtra = state.parentRequests.find(
@@ -111,6 +112,9 @@ export default function PathPage() {
               {missions.map(({ mission, status }) => {
                 const locked = status === "locked";
                 const done = status === "completed";
+                // Explain the lock once, on the first locked mission only —
+                // repeating it on all eleven rows is noise, not guidance.
+                const isFirstLocked = locked && mission.id === firstLockedId;
                 return (
                   <li key={mission.id}>
                     <div
@@ -138,7 +142,7 @@ export default function PathPage() {
                         <p className="mt-0.5 text-sm text-paper/55">
                           ≈ {mission.targetMinutes} min
                           {done && " · terminée"}
-                          {locked && " · termine la mission précédente"}
+                          {isFirstLocked && " · se débloque après la précédente"}
                         </p>
                       </div>
                       {!locked && (
