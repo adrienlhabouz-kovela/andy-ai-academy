@@ -1,8 +1,28 @@
 import type { Metadata, Viewport } from "next";
+import { Fredoka, Nunito } from "next/font/google";
 
 import { AppStateProvider } from "@/store/AppStateProvider";
 import { UniverseTheme } from "@/components/UniverseTheme";
 import "./globals.css";
+
+/**
+ * Fredoka for display, Nunito for reading (see docs/design-benchmark.md).
+ * next/font self-hosts both at build time: no runtime request to Google, no
+ * layout shift, and the app still works fully offline.
+ */
+const display = Fredoka({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const body = Nunito({
+  subsets: ["latin"],
+  weight: ["400", "600", "700", "800"],
+  variable: "--font-body",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Andy AI Academy",
@@ -12,12 +32,12 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "AI Academy",
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b1220",
+  themeColor: "#FFFCF7",
   width: "device-width",
   initialScale: 1,
   // Never block pinch-zoom: it is an accessibility affordance.
@@ -31,11 +51,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={`${display.variable} ${body.variable}`}>
       <body>
         <AppStateProvider>
           <UniverseTheme />
-          <div className="mx-auto w-full max-w-5xl px-5 pb-24 pt-6 sm:px-8">
+          <div className="mx-auto w-full max-w-3xl px-5 pb-24 pt-6 sm:px-8">
             {children}
           </div>
         </AppStateProvider>

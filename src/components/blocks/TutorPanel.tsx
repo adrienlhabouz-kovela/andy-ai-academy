@@ -81,7 +81,7 @@ export function TutorPanel({ block, missionId, stepId }: BlockProps) {
   }
 
   return (
-    <Card className="border-accent/20">
+    <Card className="border-accent">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <Pill tone="accent">Tuteur</Pill>
         {skill && <Pill>{SKILLS[skill].label}</Pill>}
@@ -89,7 +89,7 @@ export function TutorPanel({ block, missionId, stepId }: BlockProps) {
       <p className="text-lg font-medium">{block.prompt}</p>
 
       {!tutorEnabled && (
-        <p className="mt-4 rounded-2xl border border-amber-400/25 bg-amber-400/5 p-4 text-paper/80">
+        <p className="mt-4 rounded-2xl border border-warn bg-warn-wash p-4 text-ink-muted">
           Le tuteur est désactivé par ton parent pour le moment. Tu peux continuer
           ta mission sans lui.
         </p>
@@ -103,11 +103,11 @@ export function TutorPanel({ block, missionId, stepId }: BlockProps) {
               className={cx(
                 "max-w-[92%] rounded-2xl px-4 py-3",
                 exchange.from === "andy"
-                  ? "ml-auto bg-accent/15 text-paper"
-                  : "bg-white/[0.06] text-paper/90",
+                  ? "ml-auto border-2 border-accent bg-accent-wash text-ink"
+                  : "border-2 border-line-strong bg-snow text-ink",
               )}
             >
-              <p className="mb-1 text-xs uppercase tracking-wider text-paper/40">
+              <p className="mb-1 text-xs uppercase tracking-wider text-ink-muted">
                 {exchange.from === "andy" ? "Toi" : "Tuteur"}
               </p>
               <p>{exchange.text}</p>
@@ -117,20 +117,20 @@ export function TutorPanel({ block, missionId, stepId }: BlockProps) {
       )}
 
       {loading && (
-        <p className="mt-3 text-sm text-paper/50" role="status">
+        <p className="mt-3 text-sm text-ink-muted" role="status">
           Le tuteur réfléchit…
         </p>
       )}
 
       {error && (
-        <p className="mt-3 rounded-2xl border border-amber-400/25 bg-amber-400/5 p-3 text-paper/80">
+        <p className="mt-3 rounded-2xl border border-warn bg-warn-wash p-3 text-ink-muted">
           {error}
         </p>
       )}
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         <textarea
-          className="min-h-[4.5rem] flex-1 rounded-2xl border border-white/15 bg-black/25 p-4 text-paper placeholder:text-paper/35 focus:border-accent/60 focus:outline-none"
+          className="min-h-[4.5rem] flex-1 rounded-2xl border border-line-strong bg-snow p-4 text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
           value={draft}
           disabled={!tutorEnabled || loading}
           placeholder="Propose d'abord TON idée…"
@@ -142,7 +142,7 @@ export function TutorPanel({ block, missionId, stepId }: BlockProps) {
         </Button>
       </div>
 
-      <p className="mt-3 text-sm text-paper/45">
+      <p className="mt-3 text-sm text-ink-muted">
         Le tuteur ne fait pas le travail à ta place — il t&apos;aide à trouver.
       </p>
     </Card>

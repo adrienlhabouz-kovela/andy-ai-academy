@@ -10,7 +10,7 @@ async function onboard(page: Page) {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Salut Andy/i })).toBeVisible();
   await page.getByRole("button", { name: /Choisir mon univers/i }).click();
-  await page.getByRole("button", { name: /Laboratoire futuriste/i }).click();
+  await page.getByRole("button", { name: /Laboratoire/ }).click();
   await page.getByRole("button", { name: /Commencer la mission 1/i }).click();
   await expect(page).toHaveURL(/\/parcours/);
 }

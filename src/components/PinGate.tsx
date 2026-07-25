@@ -69,7 +69,7 @@ export function PinGate({ onUnlock }: { onUnlock: () => void }) {
           🔐
         </p>
         <h1 className="mt-3 text-2xl font-bold">Espace parent</h1>
-        <p className="mt-2 text-paper/65">
+        <p className="mt-2 text-ink-muted">
           {isFirstTime
             ? pin.length === 4
               ? "Confirme le code."
@@ -83,14 +83,14 @@ export function PinGate({ onUnlock }: { onUnlock: () => void }) {
               key={i}
               className={cx(
                 "h-4 w-4 rounded-full border-2",
-                i < activeValue.length ? "border-accent bg-accent" : "border-white/25",
+                i < activeValue.length ? "border-accent bg-accent" : "border-line-strong",
               )}
             />
           ))}
         </div>
 
         {error && (
-          <p className="mt-4 text-red-300" role="alert">
+          <p className="mt-4 text-wrong" role="alert">
             {error}
           </p>
         )}
@@ -101,7 +101,7 @@ export function PinGate({ onUnlock }: { onUnlock: () => void }) {
               key={digit}
               type="button"
               onClick={() => press(digit)}
-              className="tap rounded-2xl bg-white/10 text-xl font-semibold hover:bg-white/15"
+              className="tap rounded-2xl bg-snow text-xl font-semibold hover:bg-snow"
             >
               {digit}
             </button>
@@ -109,14 +109,14 @@ export function PinGate({ onUnlock }: { onUnlock: () => void }) {
           <button
             type="button"
             onClick={() => setActiveValue("")}
-            className="tap rounded-2xl bg-white/5 text-sm text-paper/60"
+            className="tap rounded-2xl bg-snow text-sm text-ink-muted"
           >
             Effacer
           </button>
           <button
             type="button"
             onClick={() => press("0")}
-            className="tap rounded-2xl bg-white/10 text-xl font-semibold hover:bg-white/15"
+            className="tap rounded-2xl bg-snow text-xl font-semibold hover:bg-snow"
           >
             0
           </button>
@@ -124,7 +124,7 @@ export function PinGate({ onUnlock }: { onUnlock: () => void }) {
             type="button"
             onClick={() => setActiveValue(activeValue.slice(0, -1))}
             aria-label="Supprimer le dernier chiffre"
-            className="tap rounded-2xl bg-white/5 text-lg text-paper/60"
+            className="tap rounded-2xl bg-snow text-lg text-ink-muted"
           >
             ⌫
           </button>
@@ -138,7 +138,7 @@ export function PinGate({ onUnlock }: { onUnlock: () => void }) {
 
         <a
           href="/parcours"
-          className="mt-5 inline-block text-sm text-paper/45 underline underline-offset-4"
+          className="mt-5 inline-block text-sm text-ink-muted underline underline-offset-4"
         >
           Retour au parcours d&apos;Andy
         </a>

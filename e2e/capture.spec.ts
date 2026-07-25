@@ -47,8 +47,9 @@ async function seed(page: Page, options: SeedOptions) {
 
       const progress: Record<string, unknown> = {};
       for (let i = 0; i < (opts.completedCount ?? 0); i += 1) {
-        progress[missionIds[i]] = {
-          missionId: missionIds[i],
+        const id = missionIds[i] as string;
+        progress[id] = {
+          missionId: id,
           missionVersion: "1.0.0",
           status: "completed",
           currentStepIndex: 5,

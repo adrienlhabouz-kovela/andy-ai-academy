@@ -43,7 +43,7 @@ export default function MissionResultPage() {
           🏅
         </p>
         <h1 className="mt-4 text-3xl font-bold">Mission {mission.order} terminée</h1>
-        <p className="mt-2 text-lg text-paper/75">{mission.title}</p>
+        <p className="mt-2 text-lg text-ink-muted">{mission.title}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           <Pill tone="accent">{mission.reward.label}</Pill>
           {hints > 0 && (
@@ -60,7 +60,7 @@ export default function MissionResultPage() {
           {mission.skills.map((skillId) => (
             <li key={skillId} className="flex flex-col gap-1">
               <span className="font-medium">{SKILLS[skillId].label}</span>
-              <span className="text-sm text-paper/55">
+              <span className="text-sm text-ink-muted">
                 {describeMastery(state.mastery[skillId])}
               </span>
             </li>
@@ -70,7 +70,7 @@ export default function MissionResultPage() {
 
       <Card className="mt-5">
         <h2 className="text-lg font-semibold">Et maintenant ?</h2>
-        <p className="mt-2 text-paper/70">
+        <p className="mt-2 text-ink-muted">
           Tu as fait une bonne séance. Tu peux t&apos;arrêter là — c&apos;est
           souvent le meilleur moment pour laisser reposer ce que tu viens
           d&apos;apprendre.

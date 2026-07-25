@@ -153,18 +153,20 @@ export default function MissionPage() {
         <button
           type="button"
           onClick={() => router.push("/parcours")}
-          className="mb-4 text-sm text-paper/50 underline underline-offset-4"
+          className="mb-4 text-sm text-ink-muted underline underline-offset-4"
         >
           ← Retour au parcours
         </button>
-        <p className="text-sm uppercase tracking-widest text-accent/80">
+        <p className="text-sm uppercase tracking-widest text-accent">
           Mission {mission.order} · ≈ {mission.targetMinutes} min
         </p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{mission.title}</h1>
-        {step.title && <p className="mt-1 text-paper/60">{step.title}</p>}
+        {step.title && <p className="mt-1 text-ink-muted">{step.title}</p>}
         <div className="mt-5">
+          {/* The percentage must match the step label: on step 2 of 6, a
+              logical 10-year-old expects 33%, not 17%. */}
           <ProgressBar
-            value={(stepIndex + (revealed ? 1 : 0)) / mission.steps.length}
+            value={(stepIndex + 1) / mission.steps.length}
             label={`Étape ${stepIndex + 1} sur ${mission.steps.length}`}
           />
         </div>
@@ -195,7 +197,7 @@ export default function MissionPage() {
               Valider
             </Button>
             {!canAdvance && (
-              <p className="text-sm text-paper/50">
+              <p className="text-sm text-ink-muted">
                 Complète les activités de cette étape pour continuer.
               </p>
             )}
@@ -209,7 +211,7 @@ export default function MissionPage() {
 
       {stepIndex > 0 && !revealed && (
         <Card className="mt-8" animate={false}>
-          <p className="text-paper/60">
+          <p className="text-ink-muted">
             Tu peux t&apos;arrêter ici et reprendre plus tard — ta progression est
             enregistrée.
           </p>

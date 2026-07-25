@@ -44,9 +44,12 @@ export interface Universe {
   name: string;
   tagline: string;
   emoji: string;
-  /** rgb triplet string, e.g. "94 234 212" — applied to --accent */
+  /** Flat solid accent, AA-verified on white both ways. */
   accent: string;
-  accentSoft: string;
+  /** Darker solid edge used for the tactile button bottom border. */
+  accentDeep: string;
+  /** Very light tint of the accent, for filled panels. */
+  accentWash: string;
 }
 
 // ---------------------------------------------------------------------------

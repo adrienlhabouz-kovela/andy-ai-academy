@@ -7,6 +7,7 @@ import { SKILL_LIST } from "@/content/skills";
 import { describeMastery } from "@/engine/mastery";
 import { completionRatio } from "@/engine/progression";
 import { hashPin, isValidPinFormat } from "@/lib/pin";
+import { formatDateTime, formatDuration } from "@/lib/format";
 import { PinGate } from "@/components/PinGate";
 import {
   Button,
@@ -81,24 +82,24 @@ export default function ParentPage() {
 
       {/* --- Decisions first: they are the only things that block Andy. --- */}
       {pending.length > 0 && (
-        <Card className="mb-6 border-accent/35">
+        <Card className="mb-6 border-accent">
           <h2 className="text-lg font-semibold">Demandes en attente</h2>
           <ul className="mt-4 space-y-4">
             {pending.map((request) => (
-              <li key={request.id} className="rounded-2xl bg-white/[0.05] p-4">
+              <li key={request.id} className="rounded-2xl bg-snow p-4">
                 <p className="font-medium">
                   {request.type === "extra_mission"
                     ? "Andy demande une mission supplémentaire aujourd'hui."
                     : "Andy demande à partager son projet."}
                 </p>
-                <p className="mt-1 text-sm text-paper/55">
+                <p className="mt-1 text-sm text-ink-muted">
                   Demandé le{" "}
-                  {new Date(request.createdAt).toLocaleString("fr-FR")}
+                  {formatDateTime(request.createdAt)}
                 </p>
 
                 {request.type === "publish_share" && project && (
-                  <div className="mt-3 rounded-xl bg-black/25 p-4 text-sm text-paper/75">
-                    <p className="mb-2 font-medium text-paper">
+                  <div className="mt-3 rounded-xl bg-snow p-4 text-sm text-ink-muted">
+                    <p className="mb-2 font-medium text-ink">
                       Contenu à relire avant décision :
                     </p>
                     <p className="mb-1">
@@ -108,15 +109,21 @@ export default function ParentPage() {
                     <p>
                       {project.versions[project.versions.length - 1]?.whatAndyMade}
                     </p>
-                    <p className="mt-3 text-paper/50">
+                    <p className="mt-3 text-ink-muted">
                       Aucun partage réel n&apos;a lieu dans cette version : approuver
                       enregistre simplement votre accord.
                     </p>
                   </div>
                 )}
 
+                {/* Both options carry equal visual weight. Styling "Autoriser"
+                    as the bright primary would nudge the parent toward more
+                    screen time, which the constitution forbids (Principle 7). */}
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <Button onClick={() => resolveParentRequest(request.id, true)}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => resolveParentRequest(request.id, true)}
+                  >
                     Autoriser
                   </Button>
                   <Button
@@ -140,14 +147,14 @@ export default function ParentPage() {
         </div>
         <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Stat label="Missions terminées" value={`${completed.length} / ${MISSIONS.length}`} />
-          <Stat label="Durée cumulée (estimée)" value={`≈ ${totalMinutes} min`} />
+          <Stat label="Durée cumulée (estimée)" value={formatDuration(totalMinutes)} />
           <Stat label="Échanges avec le tuteur" value={String(totalHints)} />
           <Stat
             label="Projet en cours"
             value={project ? project.title : "Pas encore"}
           />
         </dl>
-        <p className="mt-4 text-sm text-paper/45">
+        <p className="mt-4 text-sm text-ink-muted">
           Les durées sont des estimations basées sur la durée cible de chaque
           mission, pas une mesure du temps réellement passé.
         </p>
@@ -156,23 +163,23 @@ export default function ParentPage() {
       {/* --- Skills, phrased factually --- */}
       <Card className="mb-6">
         <h2 className="text-lg font-semibold">Compétences observées</h2>
-        <p className="mt-1 text-sm text-paper/55">
+        <p className="mt-1 text-sm text-ink-muted">
           Ces phrases décrivent des comportements observés dans l&apos;application.
           Elles ne constituent ni un diagnostic, ni une évaluation de l&apos;enfant.
         </p>
         {/* Only skills with real observations get a row. Ten identical
             "nothing yet" lines would bury the signal on an early visit. */}
         {observedSkills.length === 0 ? (
-          <p className="mt-4 text-paper/65">
+          <p className="mt-4 text-ink-muted">
             Rien à signaler pour l&apos;instant : les compétences apparaissent ici
             au fur et à mesure qu&apos;Andy les met en pratique.
           </p>
         ) : (
           <ul className="mt-4 space-y-3">
             {observedSkills.map((skill) => (
-              <li key={skill.id} className="rounded-2xl bg-white/[0.04] p-4">
+              <li key={skill.id} className="rounded-2xl bg-snow p-4">
                 <p className="font-medium">{skill.label}</p>
-                <p className="mt-1 text-sm text-paper/60">
+                <p className="mt-1 text-sm text-ink-muted">
                   {describeMastery(state.mastery[skill.id])}
                 </p>
               </li>
@@ -180,7 +187,7 @@ export default function ParentPage() {
           </ul>
         )}
         {notYetSkills.length > 0 && observedSkills.length > 0 && (
-          <p className="mt-4 text-sm text-paper/45">
+          <p className="mt-4 text-sm text-ink-muted">
             Pas encore travaillées : {notYetSkills.map((s) => s.label).join(", ")}.
           </p>
         )}
@@ -195,9 +202,9 @@ export default function ParentPage() {
             return (
               <li
                 key={mission.id}
-                className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/[0.04] p-4"
+                className="flex flex-wrap items-center gap-3 rounded-2xl bg-snow p-4"
               >
-                <span className="w-7 text-paper/45">{mission.order}</span>
+                <span className="w-7 text-ink-muted">{mission.order}</span>
                 <span className="min-w-0 flex-1 font-medium">{mission.title}</span>
                 <Pill
                   tone={
@@ -215,7 +222,7 @@ export default function ParentPage() {
                       : "Pas commencée"}
                 </Pill>
                 {progress && (
-                  <Button variant="ghost" onClick={() => resetMission(mission.id)}>
+                  <Button variant="quiet" onClick={() => resetMission(mission.id)}>
                     Réinitialiser
                   </Button>
                 )}
@@ -229,7 +236,7 @@ export default function ParentPage() {
       <Card className="mb-6">
         <h2 className="text-lg font-semibold">Sécurité</h2>
         {state.safetyEvents.length === 0 ? (
-          <p className="mt-2 text-paper/65">
+          <p className="mt-2 text-ink-muted">
             Aucun signalement. Le tuteur bloque par défaut les données
             personnelles, les sujets dangereux, les liens externes et tout
             partage sans votre accord.
@@ -240,11 +247,11 @@ export default function ParentPage() {
               .slice()
               .reverse()
               .map((event) => (
-                <li key={event.id} className="rounded-2xl bg-amber-400/5 p-4">
-                  <p className="font-medium text-amber-200">{event.kind}</p>
-                  <p className="mt-1 text-sm text-paper/70">{event.detail}</p>
-                  <p className="mt-1 text-xs text-paper/40">
-                    {new Date(event.createdAt).toLocaleString("fr-FR")}
+                <li key={event.id} className="rounded-2xl bg-warn-wash p-4">
+                  <p className="font-medium text-warn">{event.kind}</p>
+                  <p className="mt-1 text-sm text-ink-muted">{event.detail}</p>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    {formatDateTime(event.createdAt)}
                     {event.missionId && ` · ${getMission(event.missionId)?.title ?? ""}`}
                   </p>
                 </li>
@@ -256,12 +263,12 @@ export default function ParentPage() {
       {/* --- Tutor exchanges (summaries only) --- */}
       <Card className="mb-6">
         <h2 className="text-lg font-semibold">Échanges pédagogiques</h2>
-        <p className="mt-1 text-sm text-paper/55">
+        <p className="mt-1 text-sm text-ink-muted">
           Nous n&apos;enregistrons pas les conversations complètes — seulement le
           type d&apos;aide apportée, pour limiter les données collectées.
         </p>
         {state.tutorInteractions.length === 0 ? (
-          <p className="mt-3 text-paper/65">Aucun échange pour le moment.</p>
+          <p className="mt-3 text-ink-muted">Aucun échange pour le moment.</p>
         ) : (
           <ul className="mt-4 space-y-2">
             {state.tutorInteractions
@@ -270,13 +277,13 @@ export default function ParentPage() {
               .map((interaction) => (
                 <li
                   key={interaction.id}
-                  className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/[0.04] p-3 text-sm"
+                  className="flex flex-wrap items-center gap-3 rounded-2xl bg-snow p-3 text-sm"
                 >
                   <span className="flex-1">
                     {getMission(interaction.missionId)?.title ?? interaction.missionId}
                   </span>
                   <Pill>{INTENT_LABELS[interaction.pedagogicalIntent] ?? interaction.pedagogicalIntent}</Pill>
-                  <span className="text-paper/40">
+                  <span className="text-ink-muted">
                     niveau d&apos;aide {interaction.helpLevel}
                   </span>
                 </li>
@@ -288,10 +295,10 @@ export default function ParentPage() {
       {/* --- Controls --- */}
       <Card className="mb-6">
         <h2 className="text-lg font-semibold">Réglages</h2>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white/[0.04] p-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-snow p-4">
           <div>
             <p className="font-medium">Tuteur IA</p>
-            <p className="text-sm text-paper/55">
+            <p className="text-sm text-ink-muted">
               Désactiver le tuteur n&apos;empêche pas Andy de continuer ses missions.
             </p>
           </div>
@@ -308,7 +315,7 @@ export default function ParentPage() {
       {/* --- Data --- */}
       <Card>
         <h2 className="text-lg font-semibold">Données</h2>
-        <p className="mt-2 text-paper/65">
+        <p className="mt-2 text-ink-muted">
           Toutes les données restent sur cet appareil. Vous pouvez les exporter ou
           les supprimer à tout moment.
         </p>
@@ -361,8 +368,8 @@ const INTENT_LABELS: Record<string, string> = {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-white/[0.04] p-4">
-      <dt className="text-sm text-paper/55">{label}</dt>
+    <div className="rounded-2xl bg-snow p-4">
+      <dt className="text-sm text-ink-muted">{label}</dt>
       <dd className="mt-1 text-lg font-semibold">{value}</dd>
     </div>
   );
@@ -374,7 +381,7 @@ function ChangePin({ onSave }: { onSave: (hash: string) => void }) {
   const valid = isValidPinFormat(value);
 
   return (
-    <div className="mt-4 flex flex-wrap items-end gap-4 rounded-2xl bg-white/[0.04] p-4">
+    <div className="mt-4 flex flex-wrap items-end gap-4 rounded-2xl bg-snow p-4">
       <div className="flex-1">
         <label htmlFor="new-pin" className="block font-medium">
           Changer le code parent
@@ -389,7 +396,7 @@ function ChangePin({ onSave }: { onSave: (hash: string) => void }) {
             setSaved(false);
           }}
           placeholder="4 chiffres"
-          className="mt-2 w-full max-w-[10rem] rounded-2xl border border-white/15 bg-black/25 p-3 tracking-[0.4em]"
+          className="mt-2 w-full max-w-[10rem] rounded-2xl border border-line-strong bg-snow p-3 tracking-[0.4em]"
         />
       </div>
       <Button
@@ -403,7 +410,7 @@ function ChangePin({ onSave }: { onSave: (hash: string) => void }) {
       >
         Enregistrer
       </Button>
-      {saved && <span className="text-sm text-emerald-300">Code mis à jour.</span>}
+      {saved && <span className="text-sm text-correct">Code mis à jour.</span>}
     </div>
   );
 }

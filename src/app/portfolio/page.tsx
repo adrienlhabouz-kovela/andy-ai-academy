@@ -3,6 +3,7 @@
 import { UNIVERSES } from "@/content/universes";
 import { getMission } from "@/content/missions";
 import { Button, Card, LinkButton, LoadingState, PageHeader, Pill } from "@/components/ui";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { useAppState } from "@/store/AppStateProvider";
 
 /**
@@ -33,7 +34,7 @@ export default function PortfolioPage() {
       {!project && (
         <Card>
           <p className="text-lg font-medium">Ton portfolio est encore vide.</p>
-          <p className="mt-2 text-paper/65">
+          <p className="mt-2 text-ink-muted">
             À partir de la mission 10, tu commenceras un vrai projet. Il
             apparaîtra ici automatiquement, avec toutes ses versions.
           </p>
@@ -52,11 +53,11 @@ export default function PortfolioPage() {
               </Pill>
               <Pill>Version {project.currentVersion}</Pill>
               <Pill>
-                {new Date(project.createdAt).toLocaleDateString("fr-FR")}
+                {formatDate(project.createdAt)}
               </Pill>
             </div>
             <h2 className="mt-4 text-2xl font-bold">{project.title}</h2>
-            <p className="mt-1 text-sm text-paper/50">
+            <p className="mt-1 text-sm text-ink-muted">
               Démarré dans la mission «{" "}
               {getMission(project.missionId)?.title ?? project.missionId} »
             </p>
@@ -86,12 +87,12 @@ export default function PortfolioPage() {
           {project.versions.length > 1 && (
             <Card className="mt-5">
               <h2 className="text-lg font-semibold">Historique des versions</h2>
-              <ul className="mt-3 space-y-2 text-paper/65">
+              <ul className="mt-3 space-y-2 text-ink-muted">
                 {project.versions.map((version) => (
                   <li key={version.version} className="flex justify-between gap-4">
                     <span>Version {version.version}</span>
-                    <span className="text-sm text-paper/45">
-                      {new Date(version.createdAt).toLocaleString("fr-FR")}
+                    <span className="text-sm text-ink-muted">
+                      {formatDateTime(version.createdAt)}
                     </span>
                   </li>
                 ))}
@@ -101,7 +102,7 @@ export default function PortfolioPage() {
 
           <Card className="mt-5">
             <h2 className="text-lg font-semibold">Partager mon projet</h2>
-            <p className="mt-2 text-paper/65">
+            <p className="mt-2 text-ink-muted">
               Rien n&apos;est publié sans l&apos;accord de ton parent. Il pourra
               lire ton projet avant de décider.
             </p>
@@ -147,7 +148,7 @@ function Section({
       <dt className="mb-1.5">
         {tone ? <Pill tone={tone}>{label}</Pill> : <span className="font-medium">{label}</span>}
       </dt>
-      <dd className="text-paper/80">{value}</dd>
+      <dd className="text-ink-muted">{value}</dd>
     </div>
   );
 }

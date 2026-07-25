@@ -41,7 +41,7 @@ export default function PathPage() {
       <header className="mb-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm uppercase tracking-widest text-accent/80">
+            <p className="text-sm uppercase tracking-widest text-accent">
               {universe ? `${universe.emoji} ${universe.name}` : "Ton parcours"}
             </p>
             <h1 className="mt-1 text-3xl font-bold sm:text-4xl">
@@ -52,7 +52,7 @@ export default function PathPage() {
             <LinkButton href="/portfolio" variant="secondary">
               Portfolio
             </LinkButton>
-            <LinkButton href="/parent" variant="ghost">
+            <LinkButton href="/parent" variant="quiet">
               Espace parent
             </LinkButton>
           </div>
@@ -63,21 +63,21 @@ export default function PathPage() {
       </header>
 
       {next && (
-        <Card className="mb-8 border-accent/30">
-          <p className="text-sm uppercase tracking-widest text-accent/80">
+        <Card className="mb-8 border-accent">
+          <p className="text-sm uppercase tracking-widest text-accent">
             Ta prochaine mission
           </p>
           <h2 className="mt-2 text-2xl font-bold">
             {next.order}. {next.title}
           </h2>
-          <p className="mt-2 text-paper/70">{next.intro}</p>
+          <p className="mt-2 text-ink-muted">{next.intro}</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Button onClick={() => open(next.id)}>
               {state.progress[next.id]?.status === "in_progress"
                 ? "Reprendre"
                 : "Commencer"}
             </Button>
-            <span className="text-sm text-paper/50">
+            <span className="text-sm text-ink-muted">
               ≈ {next.targetMinutes} minutes
             </span>
           </div>
@@ -85,12 +85,12 @@ export default function PathPage() {
       )}
 
       {allDone && (
-        <Card className="mb-8 border-accent/30 text-center">
+        <Card className="mb-8 border-accent text-center">
           <p className="text-4xl" aria-hidden>
             🎓
           </p>
           <h2 className="mt-3 text-2xl font-bold">Parcours terminé.</h2>
-          <p className="mt-2 text-paper/70">
+          <p className="mt-2 text-ink-muted">
             Les 12 missions sont faites, et ton projet est dans ton portfolio.
             Tu peux le relire, ou reprendre une mission quand tu veux.
           </p>
@@ -105,7 +105,7 @@ export default function PathPage() {
         return (
           <section key={chapter.chapter} className="mb-9">
             <h2 className="mb-4 flex items-center gap-3 text-xl font-semibold">
-              <span className="text-paper/40">Chapitre {chapter.chapter}</span>
+              <span className="text-ink-muted">Chapitre {chapter.chapter}</span>
               {chapter.title}
             </h2>
             <ul className="grid gap-3">
@@ -119,9 +119,9 @@ export default function PathPage() {
                   <li key={mission.id}>
                     <div
                       className={cx(
-                        "card-surface flex flex-wrap items-center gap-4 rounded-xl2 p-5",
+                        "sticker flex flex-wrap items-center gap-4 rounded-xl2 p-5",
                         locked && "opacity-45",
-                        done && "border-emerald-400/25",
+                        done && "border-correct",
                       )}
                     >
                       <span
@@ -129,17 +129,17 @@ export default function PathPage() {
                         className={cx(
                           "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg font-bold",
                           done
-                            ? "bg-emerald-400/20 text-emerald-300"
+                            ? "bg-correct-wash text-correct"
                             : locked
-                              ? "bg-white/5 text-paper/40"
-                              : "bg-accent/20 text-accent",
+                              ? "bg-snow text-ink-muted"
+                              : "bg-accent-wash text-accent",
                         )}
                       >
                         {done ? "✓" : locked ? "🔒" : mission.order}
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="font-semibold">{mission.title}</p>
-                        <p className="mt-0.5 text-sm text-paper/55">
+                        <p className="mt-0.5 text-sm text-ink-muted">
                           ≈ {mission.targetMinutes} min
                           {done && " · terminée"}
                           {isFirstLocked && " · se débloque après la précédente"}
@@ -147,7 +147,7 @@ export default function PathPage() {
                       </div>
                       {!locked && (
                         <Button
-                          variant={done ? "ghost" : "secondary"}
+                          variant={done ? "quiet" : "secondary"}
                           onClick={() => open(mission.id)}
                         >
                           {done ? "Revoir" : status === "in_progress" ? "Reprendre" : "Ouvrir"}
@@ -164,7 +164,7 @@ export default function PathPage() {
 
       <Card className="mt-4">
         <h2 className="text-lg font-semibold">Envie d&apos;une mission en plus ?</h2>
-        <p className="mt-2 text-paper/65">
+        <p className="mt-2 text-ink-muted">
           Trois séances par semaine, c&apos;est déjà beaucoup. Si tu veux aller
           plus loin aujourd&apos;hui, ton parent doit être d&apos;accord.
         </p>
@@ -186,7 +186,7 @@ export default function PathPage() {
         </div>
       </Card>
 
-      <p className="mt-8 text-center text-sm text-paper/40">
+      <p className="mt-8 text-center text-sm text-ink-muted">
         <Link href="/parent" className="underline underline-offset-4">
           Espace parent
         </Link>

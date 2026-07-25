@@ -1,56 +1,63 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Design tokens live here so the whole app reads as one system.
- * Universe accent colors are applied at runtime via CSS variables
- * (see globals.css + UniverseProvider), keeping the palette theme-able
- * without duplicating Tailwind config per universe.
+ * Flat design tokens. Deliberate constraints, derived from docs/design-benchmark.md:
+ *  - No gradients, no blur, no glow. Solid fills only.
+ *  - Depth comes from a solid offset edge ("sticker" look), never a soft shadow.
+ *  - Light, warm background — the dominant pattern in successful kids' apps.
+ *  - Universe accent is injected at runtime as CSS variables.
  */
 const config: Config = {
-  content: [
-    "./src/app/**/*.{ts,tsx}",
-    "./src/components/**/*.{ts,tsx}",
-  ],
+  content: ["./src/app/**/*.{ts,tsx}", "./src/components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        ink: {
-          DEFAULT: "#0d1526",
-          soft: "#1b2740",
-          muted: "#5b6b8c",
-        },
-        surface: {
-          DEFAULT: "#0b1220",
-          raised: "#131c30",
-          card: "#182339",
-        },
-        paper: "#f6f8fc",
-        accent: "rgb(var(--accent) / <alpha-value>)",
-        "accent-soft": "rgb(var(--accent-soft) / <alpha-value>)",
+        // Warm off-white page, plain white cards — not clinical, not grey.
+        snow: "#FFFCF7",
+        card: "#FFFFFF",
+        // Warm near-black. 13.85:1 on snow, 14.17:1 on white.
+        ink: "#2B2A33",
+        // 5.91:1 on snow — passes AA for body text, not just large text.
+        "ink-muted": "#63616F",
+        // Flat structural lines. Borders are visible and solid, never hairlines.
+        line: "#E7E1D8",
+        "line-strong": "#D6CEC1",
+        accent: "var(--accent)",
+        "accent-deep": "var(--accent-deep)",
+        "accent-wash": "var(--accent-wash)",
+        // Semantic, flat, AA on white.
+        correct: "#15803D",
+        "correct-wash": "#E3F5E9",
+        warn: "#B45309",
+        "warn-wash": "#FDF0DC",
+        wrong: "#BE123C",
+        "wrong-wash": "#FCE7EC",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        // Fredoka for display: rounded and confident without being babyish.
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        // Nunito for reading: rounded terminals, tall x-height.
+        sans: ["var(--font-body)", "system-ui", "sans-serif"],
       },
       borderRadius: {
-        xl2: "1.4rem",
+        xl2: "1.25rem",
+        xl3: "1.75rem",
       },
       boxShadow: {
-        card: "0 12px 40px -12px rgba(4, 10, 25, 0.55)",
-        glow: "0 0 0 1px rgb(var(--accent) / 0.25), 0 10px 40px -8px rgb(var(--accent) / 0.35)",
+        // Flat offset edges — solid color, zero blur. This is the whole
+        // depth system: it reads as tactile on a touch screen.
+        flat: "0 4px 0 0 var(--shadow-color, #D6CEC1)",
+        "flat-lg": "0 6px 0 0 var(--shadow-color, #D6CEC1)",
+        "flat-pressed": "0 2px 0 0 var(--shadow-color, #D6CEC1)",
       },
       keyframes: {
         "pop-in": {
-          "0%": { opacity: "0", transform: "translateY(10px) scale(0.98)" },
-          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
-        },
-        "soft-pulse": {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0.6" },
+          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
         },
       },
       animation: {
-        "pop-in": "pop-in 0.35s ease-out both",
-        "soft-pulse": "soft-pulse 1.6s ease-in-out infinite",
+        "pop-in": "pop-in 0.25s ease-out both",
       },
     },
   },

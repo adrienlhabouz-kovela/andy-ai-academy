@@ -3,32 +3,36 @@
 @tailwind utilities;
 
 :root {
-  /* Default accent (lab universe). Overridden at runtime per universe. */
-  --accent: 94 234 212;
-  --accent-soft: 45 212 191;
-  --font-sans: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI",
-    sans-serif;
+  /* Default accent (lab). Overridden per universe at runtime. */
+  --accent: #0d8079;
+  --accent-deep: #0a605b;
+  --accent-wash: #e4f5f3;
+  --shadow-color: #d6cec1;
 }
 
 @layer base {
   html {
-    /* iPad: no zoom-on-focus surprises, comfortable base size */
     -webkit-text-size-adjust: 100%;
-    font-size: 17px;
+    /* Larger base than a typical adult app: 10-year-olds read bigger type
+       more comfortably, and it keeps tap targets generous. */
+    font-size: 18px;
   }
 
   body {
-    @apply bg-surface text-paper font-sans antialiased;
-    /* subtle depth, never a flat "dashboard" look */
-    background-image:
-      radial-gradient(1200px 600px at 12% -8%, rgb(var(--accent) / 0.13), transparent 60%),
-      radial-gradient(900px 500px at 96% 4%, rgb(var(--accent-soft) / 0.09), transparent 62%);
-    background-attachment: fixed;
-    min-height: 100dvh;
+    @apply bg-snow text-ink font-sans antialiased;
+    /* Flat: one solid colour. No gradient, no background-attachment:fixed
+       (which iOS Safari handles badly). */
+    min-height: 100%;
   }
 
-  /* Touch-first: no hover-dependent affordances, no accidental text selection
-     while tapping through a mission. */
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    /* Fredoka is already round and wide; tightening stops headings sprawling. */
+    letter-spacing: -0.01em;
+  }
+
   button,
   [role="button"] {
     touch-action: manipulation;
@@ -36,27 +40,42 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-surface;
+    @apply outline-none ring-4;
+    ring-color: var(--accent);
+    ring-offset-color: #fffcf7;
   }
 
   textarea,
   input {
-    font-size: 1rem; /* ≥16px stops iOS from zooming the viewport on focus */
+    /* >= 16px stops iOS zooming the viewport on focus. */
+    font-size: 1rem;
   }
 }
 
 @layer utilities {
-  /* Comfortable iPad tap target */
+  /* Comfortable iPad tap target. */
   .tap {
-    min-height: 3.25rem;
+    min-height: 3.5rem;
   }
 
-  .card-surface {
-    @apply bg-surface-card/80 backdrop-blur-sm border border-white/10 shadow-card;
+  /* The one depth primitive: a solid offset edge. Flat, tactile, no blur. */
+  .sticker {
+    @apply border-2 border-line-strong bg-card;
+    box-shadow: 0 4px 0 0 var(--shadow-color);
+  }
+
+  /* Pressing physically moves the element down onto its edge. */
+  .pressable {
+    transition:
+      transform 0.06s ease-out,
+      box-shadow 0.06s ease-out;
+  }
+  .pressable:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 0 var(--shadow-color);
   }
 }
 
-/* Respect the system preference — required by our UX rules. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

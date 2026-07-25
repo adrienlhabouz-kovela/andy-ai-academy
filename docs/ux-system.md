@@ -24,14 +24,30 @@ A universe only changes examples, some illustration/emoji, narration flavour,
 reward wording, and the accent color (via CSS variables). Defined in
 `src/content/universes.ts`.
 
-## Color & theme
-A dark, premium base with a per-universe accent applied through
-`--accent` / `--accent-soft` CSS variables. This keeps one design system while
-letting the world feel personal.
+## Color & typography — flat, light, warm
+Fully specified in `design-benchmark.md`, which documents the research and the
+measured contrast behind every value. Summary:
+
+- **Flat only.** No gradients, no blur, no glow. Solid fills.
+- **Light warm base** (`#FFFCF7`) with white cards — the dominant pattern in
+  successful children's apps, and readable on a glossy screen in daylight.
+- **Per-universe accent** as a solid colour via `--accent` / `--accent-deep` /
+  `--accent-wash`. Every accent is verified >= 4.5:1 both as white-on-accent and
+  accent-on-white.
+- **Fredoka** for display, **Nunito** for reading, self-hosted at build time.
+  Rounded and warm without the one-storey `a`/`g` of infant fonts, which would
+  be condescending at 10.
+- Base font size **18px**.
+
+## Depth
+One primitive: a **solid offset edge** (`0 4px 0`), never a blurred shadow.
+Buttons physically press down onto that edge on touch. This reads as tactile on
+a touch screen and removed two real iOS Safari risks along the way
+(`background-attachment: fixed` and unprefixed `backdrop-filter`).
 
 ## Motion
-Subtle: `pop-in` on cards, gentle transitions. Nothing that blocks interaction.
-All motion gated behind reduced-motion preference.
+Subtle: `pop-in` on cards, a 60ms press on buttons. Nothing that blocks
+interaction. All motion gated behind reduced-motion preference.
 
 ## Components
 Reusable primitives in `src/components/ui` (Button, Card, ProgressBar, Pill,

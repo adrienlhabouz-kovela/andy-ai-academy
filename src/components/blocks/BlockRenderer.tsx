@@ -21,7 +21,20 @@ export interface BlockProps {
 }
 
 const TEXTAREA_CLASS =
-  "w-full rounded-2xl border border-white/15 bg-black/25 p-4 text-paper placeholder:text-paper/35 focus:border-accent/60 focus:outline-none";
+  "w-full rounded-2xl border-2 border-line-strong bg-snow p-4 text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none";
+
+/**
+ * Writing hint. Deliberately not a live character countdown: on a "write your
+ * own idea" prompt, a quota reads like a school exercise and starts at
+ * "you already owe me 40 characters". We stay silent until Andy has started,
+ * then simply confirm when it's enough.
+ */
+function writingHint(value: string, minChars: number): string | null {
+  const length = value.trim().length;
+  if (length === 0) return null;
+  if (length >= minChars) return "C'est bon, tu peux continuer.";
+  return "Continue, développe un peu ton idée…";
+}
 
 export function BlockRenderer(props: BlockProps) {
   const { block } = props;
@@ -29,13 +42,13 @@ export function BlockRenderer(props: BlockProps) {
   switch (block.type) {
     case "narration":
       return (
-        <Card className="border-l-4 border-l-accent/60">
+        <Card className="border-l-8 border-l-accent">
           {block.speaker && (
-            <p className="mb-2 text-sm uppercase tracking-widest text-accent/80">
+            <p className="mb-2 text-sm uppercase tracking-widest text-accent">
               {block.speaker}
             </p>
           )}
-          <p className="text-lg leading-relaxed text-paper/90">{block.text}</p>
+          <p className="text-lg leading-relaxed text-ink">{block.text}</p>
         </Card>
       );
 
@@ -46,7 +59,7 @@ export function BlockRenderer(props: BlockProps) {
           {block.bullets && (
             <ul className="mt-4 space-y-2.5">
               {block.bullets.map((b, i) => (
-                <li key={i} className="flex gap-3 text-paper/80">
+                <li key={i} className="flex gap-3 text-ink">
                   <span aria-hidden className="mt-1 text-accent">
                     ◆
                   </span>
@@ -60,7 +73,7 @@ export function BlockRenderer(props: BlockProps) {
 
     case "reward":
       return (
-        <Card className="border-accent/30 bg-accent/5 text-center">
+        <Card className="border-accent bg-accent-wash text-center">
           <p className="text-4xl" aria-hidden>
             🏅
           </p>
@@ -94,10 +107,9 @@ export function BlockRenderer(props: BlockProps) {
 function ReflectionBlockView({ block, answer, onAnswer }: BlockProps) {
   if (block.type !== "reflection") return null;
   const value = answer?.kind === "text" ? answer.value : "";
-  const remaining = Math.max(0, block.minChars - value.trim().length);
 
   return (
-    <Card className="border-accent/25">
+    <Card className="border-accent">
       <div className="mb-3 flex items-center gap-2">
         <Pill tone="accent">Réfléchis d&apos;abord — sans IA</Pill>
       </div>
@@ -111,10 +123,8 @@ function ReflectionBlockView({ block, answer, onAnswer }: BlockProps) {
         placeholder="Ton idée, même si tu n'es pas sûr…"
         onChange={(e) => onAnswer({ kind: "text", value: e.target.value })}
       />
-      <p className="mt-2 text-sm text-paper/50" aria-live="polite">
-        {remaining > 0
-          ? `Encore ${remaining} caractère${remaining > 1 ? "s" : ""}.`
-          : "C'est bon — tu peux continuer."}
+      <p className="mt-2 text-sm text-ink-muted" aria-live="polite">
+        {writingHint(value, block.minChars)}
       </p>
     </Card>
   );
@@ -143,7 +153,7 @@ function ChoiceBlockView({ block, answer, onAnswer, evaluation, revealed }: Bloc
     <Card>
       <p className="text-lg font-medium">{block.prompt}</p>
       {block.multiple && (
-        <p className="mt-1 text-sm text-paper/50">Plusieurs réponses possibles.</p>
+        <p className="mt-1 text-sm text-ink-muted">Plusieurs réponses possibles.</p>
       )}
       <div className="mt-4 grid gap-3">
         {block.options.map((option) => {
@@ -162,17 +172,17 @@ function ChoiceBlockView({ block, answer, onAnswer, evaluation, revealed }: Bloc
                 "tap flex items-center gap-3 rounded-2xl border px-5 py-4 text-left transition",
                 "disabled:cursor-default",
                 isSelected
-                  ? "border-accent bg-accent/15"
-                  : "border-white/12 bg-white/[0.04] hover:bg-white/[0.08]",
+                  ? "border-accent bg-accent-wash"
+                  : "border-line-strong bg-card hover:border-accent",
                 revealed &&
                   !openChoice &&
                   isCorrect &&
-                  "border-emerald-400/60 bg-emerald-400/10",
+                  "border-correct bg-correct-wash",
                 revealed &&
                   !openChoice &&
                   isSelected &&
                   !isCorrect &&
-                  "border-red-400/50 bg-red-400/10",
+                  "border-wrong bg-wrong-wash",
               )}
             >
               <span
@@ -180,12 +190,12 @@ function ChoiceBlockView({ block, answer, onAnswer, evaluation, revealed }: Bloc
                 className={cx(
                   "flex h-6 w-6 shrink-0 items-center justify-center border-2 text-xs",
                   block.multiple ? "rounded-md" : "rounded-full",
-                  isSelected ? "border-accent bg-accent text-surface" : "border-white/30",
+                  isSelected ? "border-accent bg-accent text-white" : "border-line-strong",
                 )}
               >
                 {isSelected ? "✓" : ""}
               </span>
-              <span className="text-paper/90">{option.label}</span>
+              <span className="text-ink">{option.label}</span>
             </button>
           );
         })}
@@ -223,7 +233,7 @@ function OrderingBlockView({ block, answer, onAnswer, evaluation, revealed }: Bl
   return (
     <Card>
       <p className="text-lg font-medium">{block.prompt}</p>
-      <p className="mt-1 text-sm text-paper/50">
+      <p className="mt-1 text-sm text-ink-muted">
         Utilise les flèches pour remettre dans l&apos;ordre.
       </p>
       <ol className="mt-4 space-y-3">
@@ -236,23 +246,23 @@ function OrderingBlockView({ block, answer, onAnswer, evaluation, revealed }: Bl
               className={cx(
                 "flex items-center gap-3 rounded-2xl border px-4 py-3",
                 inRightPlace
-                  ? "border-emerald-400/50 bg-emerald-400/10"
+                  ? "border-correct bg-correct-wash"
                   : revealed
-                    ? "border-red-400/40 bg-red-400/5"
-                    : "border-white/12 bg-white/[0.04]",
+                    ? "border-wrong bg-wrong-wash"
+                    : "border-line-strong bg-snow",
               )}
             >
               <span className="w-6 shrink-0 text-center font-semibold text-accent">
                 {index + 1}
               </span>
-              <span className="flex-1 text-paper/90">{item?.label}</span>
+              <span className="flex-1 text-ink-muted">{item?.label}</span>
               <span className="flex gap-1.5">
                 <button
                   type="button"
                   onClick={() => move(index, -1)}
                   disabled={revealed || index === 0}
                   aria-label={`Monter ${item?.label ?? ""}`}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 disabled:opacity-30"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-snow disabled:opacity-30"
                 >
                   ↑
                 </button>
@@ -261,7 +271,7 @@ function OrderingBlockView({ block, answer, onAnswer, evaluation, revealed }: Bl
                   onClick={() => move(index, 1)}
                   disabled={revealed || index === current.length - 1}
                   aria-label={`Descendre ${item?.label ?? ""}`}
-                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 disabled:opacity-30"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-snow disabled:opacity-30"
                 >
                   ↓
                 </button>
@@ -280,7 +290,6 @@ function OrderingBlockView({ block, answer, onAnswer, evaluation, revealed }: Bl
 function OpenResponseBlockView({ block, answer, onAnswer, evaluation, revealed }: BlockProps) {
   if (block.type !== "openResponse") return null;
   const value = answer?.kind === "text" ? answer.value : "";
-  const remaining = Math.max(0, block.minChars - value.trim().length);
 
   return (
     <Card>
@@ -294,8 +303,8 @@ function OpenResponseBlockView({ block, answer, onAnswer, evaluation, revealed }
         placeholder="Explique ton raisonnement…"
         onChange={(e) => onAnswer({ kind: "text", value: e.target.value })}
       />
-      <p className="mt-2 text-sm text-paper/50" aria-live="polite">
-        {remaining > 0 ? `Encore ${remaining} caractères.` : "C'est bon."}
+      <p className="mt-2 text-sm text-ink-muted" aria-live="polite">
+        {writingHint(value, block.minChars)}
       </p>
       {revealed && evaluation?.feedback && <Feedback evaluation={evaluation} />}
     </Card>
@@ -316,7 +325,7 @@ function ComparisonBlockView({ block, answer, onAnswer, evaluation, revealed }: 
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[30rem] border-separate border-spacing-y-2 text-left">
           <thead>
-            <tr className="text-sm text-paper/55">
+            <tr className="text-sm text-ink-muted">
               <th className="pr-3 font-medium">Option</th>
               {block.criteria.map((c) => (
                 <th key={c} className="px-3 font-medium">
@@ -328,9 +337,9 @@ function ComparisonBlockView({ block, answer, onAnswer, evaluation, revealed }: 
           <tbody>
             {block.optionLabels.map((label) => (
               <tr key={label}>
-                <td className="rounded-l-xl bg-white/[0.04] p-3 font-medium">{label}</td>
+                <td className="rounded-l-xl bg-snow p-3 font-medium">{label}</td>
                 {block.criteria.map((c) => (
-                  <td key={c} className="bg-white/[0.04] p-3 text-paper/50">
+                  <td key={c} className="bg-snow p-3 text-ink-muted">
                     à toi de juger
                   </td>
                 ))}
@@ -353,8 +362,8 @@ function ComparisonBlockView({ block, answer, onAnswer, evaluation, revealed }: 
               className={cx(
                 "tap rounded-2xl border px-5 py-3 text-left transition",
                 value.choice === label
-                  ? "border-accent bg-accent/15"
-                  : "border-white/12 bg-white/[0.04]",
+                  ? "border-accent bg-accent-wash"
+                  : "border-line-strong bg-snow",
               )}
             >
               {label}
@@ -383,7 +392,7 @@ function CreationBlockView({ block, answer, onAnswer, evaluation, revealed }: Bl
   const values = answer?.kind === "fields" ? answer.value : {};
 
   return (
-    <Card className="border-accent/25">
+    <Card className="border-accent">
       <div className="mb-3">
         <Pill tone="accent">Ton projet</Pill>
       </div>
@@ -391,7 +400,6 @@ function CreationBlockView({ block, answer, onAnswer, evaluation, revealed }: Bl
       <div className="mt-5 space-y-5">
         {block.fields.map((field) => {
           const fieldValue = values[field.id] ?? "";
-          const remaining = Math.max(0, field.minChars - fieldValue.trim().length);
           return (
             <div key={field.id}>
               <label
@@ -414,8 +422,10 @@ function CreationBlockView({ block, answer, onAnswer, evaluation, revealed }: Bl
                   })
                 }
               />
-              {remaining > 0 && (
-                <p className="mt-1 text-sm text-paper/45">Encore {remaining} caractères.</p>
+              {writingHint(fieldValue, field.minChars) && (
+                <p className="mt-1 text-sm text-ink-muted">
+                  {writingHint(fieldValue, field.minChars)}
+                </p>
               )}
             </div>
           );
@@ -431,7 +441,6 @@ function CreationBlockView({ block, answer, onAnswer, evaluation, revealed }: Bl
 function SummaryBlockView({ block, answer, onAnswer }: BlockProps) {
   if (block.type !== "summary") return null;
   const value = answer?.kind === "text" ? answer.value : "";
-  const remaining = Math.max(0, block.minChars - value.trim().length);
 
   return (
     <Card>
@@ -448,8 +457,8 @@ function SummaryBlockView({ block, answer, onAnswer }: BlockProps) {
         placeholder="Avec tes propres mots…"
         onChange={(e) => onAnswer({ kind: "text", value: e.target.value })}
       />
-      <p className="mt-2 text-sm text-paper/50" aria-live="polite">
-        {remaining > 0 ? `Encore ${remaining} caractères.` : "Parfait."}
+      <p className="mt-2 text-sm text-ink-muted" aria-live="polite">
+        {writingHint(value, block.minChars)}
       </p>
     </Card>
   );
@@ -460,11 +469,11 @@ function SummaryBlockView({ block, answer, onAnswer }: BlockProps) {
 function Feedback({ evaluation }: { evaluation: BlockEvaluation }) {
   const tone =
     evaluation.correct === false
-      ? "border-amber-400/30 bg-amber-400/5"
-      : "border-emerald-400/30 bg-emerald-400/5";
+      ? "border-warn bg-warn-wash"
+      : "border-correct bg-correct-wash";
   return (
     <div className={cx("mt-4 rounded-2xl border p-4", tone)} aria-live="polite">
-      <p className="text-paper/85">{evaluation.feedback}</p>
+      <p className="text-ink-muted">{evaluation.feedback}</p>
     </div>
   );
 }

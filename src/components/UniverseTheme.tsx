@@ -18,7 +18,8 @@ export function UniverseTheme() {
     const universe = UNIVERSES[universeId];
     const root = document.documentElement;
     root.style.setProperty("--accent", universe.accent);
-    root.style.setProperty("--accent-soft", universe.accentSoft);
+    root.style.setProperty("--accent-deep", universe.accentDeep);
+    root.style.setProperty("--accent-wash", universe.accentWash);
   }, [universeId]);
 
   return null;
