@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Default accent (lab). Overridden per universe at runtime. */
+  --accent: #0d8079;
+  --accent-deep: #0a605b;
+  --accent-wash: #e4f5f3;
+  --shadow-color: #d6cec1;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Larger base than a typical adult app: 10-year-olds read bigger type
+       more comfortably, and it keeps tap targets generous. */
+    font-size: 18px;
+  }
+
+  body {
+    @apply bg-snow text-ink font-sans antialiased;
+    /* Flat: one solid colour. No gradient, no background-attachment:fixed
+       (which iOS Safari handles badly). */
+    min-height: 100%;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    /* Fredoka is already round and wide; tightening stops headings sprawling. */
+    letter-spacing: -0.01em;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-4;
+    ring-color: var(--accent);
+    ring-offset-color: #fffcf7;
+  }
+
+  textarea,
+  input {
+    /* >= 16px stops iOS zooming the viewport on focus. */
+    font-size: 1rem;
+  }
+}
+
+@layer utilities {
+  /* Comfortable iPad tap target. */
+  .tap {
+    min-height: 3.5rem;
+  }
+
+  /* The one depth primitive: a solid offset edge. Flat, tactile, no blur. */
+  .sticker {
+    @apply border-2 border-line-strong bg-card;
+    box-shadow: 0 4px 0 0 var(--shadow-color);
+  }
+
+  /* Pressing physically moves the element down onto its edge. */
+  .pressable {
+    transition:
+      transform 0.06s ease-out,
+      box-shadow 0.06s ease-out;
+  }
+  .pressable:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 0 var(--shadow-color);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
